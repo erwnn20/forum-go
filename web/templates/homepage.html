@@ -3,8 +3,62 @@
 <head>
     <meta charset="UTF-8">
     <title>Forum Homepage</title>
+    <link rel="stylesheet" href="../static/css/homepage.css">
+    <link rel="stylesheet" href="../static/css/popupAccount.css">
 </head>
 <body>
 
+<header>
+    <div id="banner">
+        <h1>Forum</h1>
+        <button id="logInButton" type="button">log in</button>
+    </div>
+</header>
+
+<main>
+    <div id="accountWindow">
+        <div id="closePopUpAccount">
+            <svg width="33" height="36" viewBox="0 0 33 36" fill="none" xmlns="http://www.w3.org/2000/svg">
+                <path d="M8.00799 5.44799L16.5 14.712L24.948 5.49599C25.1346 5.27931 25.3594 5.10597 25.6089 4.98638C25.8584 4.86678 26.1275 4.80338 26.4 4.79999C26.9835 4.79999 27.543 5.05284 27.9556 5.50293C28.3682 5.95302 28.6 6.56347 28.6 7.19999C28.6051 7.49423 28.5551 7.78652 28.4529 8.0589C28.3508 8.33129 28.1987 8.57803 28.006 8.78399L19.448 18L28.006 27.336C28.3686 27.723 28.5812 28.247 28.6 28.8C28.6 29.4365 28.3682 30.047 27.9556 30.497C27.543 30.9471 26.9835 31.2 26.4 31.2C26.1196 31.2127 25.8399 31.1616 25.5785 31.0501C25.3172 30.9385 25.08 30.7689 24.882 30.552L16.5 21.288L8.02999 30.528C7.8441 30.7374 7.62203 30.9047 7.37659 31.02C7.13115 31.1353 6.86721 31.1965 6.59999 31.2C6.01651 31.2 5.45693 30.9471 5.04435 30.497C4.63177 30.047 4.39999 29.4365 4.39999 28.8C4.39486 28.5057 4.4449 28.2135 4.54704 27.9411C4.64919 27.6687 4.80128 27.4219 4.99399 27.216L13.552 18L4.99399 8.66399C4.63139 8.27701 4.41877 7.75298 4.39999 7.19999C4.39999 6.56347 4.63177 5.95302 5.04435 5.50293C5.45693 5.05284 6.01651 4.79999 6.59999 4.79999C7.12799 4.80719 7.63399 5.03999 8.00799 5.44799Z"
+                    fill="black"/>
+            </svg>
+        </div>
+        <div class="accountPopUp" id="accountPopUp">
+            <div class="formContainer signUpContainer">
+                <form action="#">
+                    <h1>Create Account</h1>
+                    <input type="text" placeholder="Name" />
+                    <input type="email" placeholder="Email" />
+                    <input type="password" placeholder="Password" />
+                    <button>Sign Up</button>
+                </form>
+            </div>
+            <div class="formContainer signInContainer">
+                <form action="#">
+                    <h1>Sign in</h1>
+                    <input type="email" placeholder="Email" />
+                    <input type="password" placeholder="Password" />
+                    <button>Sign In</button>
+                </form>
+            </div>
+            <div class="overlayContainer">
+                <div class="overlay">
+                    <div class="overlayPanel overlayLeft">
+                        <h1>Welcome Back!</h1>
+                        <p>To keep connected with us please login with your personal info</p>
+                        <button class="ghost" id="signIn">Sign In</button>
+                    </div>
+                    <div class="overlayPanel overlayRight">
+                        <h1>Hello, Friend!</h1>
+                        <p>Enter your personal details and start journey with us</p>
+                        <button class="ghost" id="signUp">Sign Up</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</main>
+
 </body>
+<script src="../../internal/api/web.js"></script>
 </html>
