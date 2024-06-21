@@ -1,3 +1,9 @@
+body {
+	font-family: 'Montserrat', sans-serif;
+	margin: 0px 0 50px;
+    overflow-x: hidden;
+}
+
 header {
     background-color: #422D56;
     color: white;
