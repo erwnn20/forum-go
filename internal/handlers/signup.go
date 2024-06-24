@@ -1,6 +1,7 @@
 package handlers
 
 import (
+	"forum/internal/utils"
 	"net/http"
 )
 
@@ -19,4 +20,12 @@ func SignupHandler(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
+	store := utils.GetStore()
+	session, _ := store.Get(r, "cookie-name")
+	session.Values["authenticated"] = true
+	err := session.Save(r, w)
+	if err != nil {
+		return
+	}
+	http.Redirect(w, r, "/", http.StatusFound)
 }

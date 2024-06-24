@@ -16,4 +16,15 @@ func SigninHandler(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
+	/*
+		include in the part that validates the authentication
+
+		store := utils.GetStore()
+		session, _ := store.Get(r, "cookie-name")
+		session.Values["authenticated"] = true
+		err := session.Save(r, w)
+		if err != nil {
+			return
+		}
+		http.Redirect(w, r, "/", http.StatusFound)*/
 }
