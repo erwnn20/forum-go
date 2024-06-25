@@ -23,6 +23,7 @@ func SigninHandler(w http.ResponseWriter, r *http.Request) {
 		session, _ := store.Get(r, "cookie-name")
 		session.Values["authenticated"] = true
 		session.Values["username"] = username
+		session.Values["userId"] = uuid.NewString()
 		err := session.Save(r, w)
 		if err != nil {
 			return

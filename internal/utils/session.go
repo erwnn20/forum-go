@@ -1,7 +1,6 @@
 package utils
 
 import (
-	"github.com/google/uuid"
 	"github.com/gorilla/sessions"
 )
 
@@ -10,7 +9,7 @@ var store *sessions.CookieStore
 
 // InitializeSessionStore initializes the CookieStore with a unique secret key
 func InitializeSessionStore() {
-	store = sessions.NewCookieStore([]byte(uuid.NewString()))
+	store = sessions.NewCookieStore([]byte("qzdlnkq,klv5dvdb12fgeiràtç_'(g,bn;,:,5;5;5e2fsrggfqs2f"))
 	store.Options = &sessions.Options{
 		Path:     "/",
 		MaxAge:   3600 * 24 * 7, // Set cookie expiration time to 1 week
