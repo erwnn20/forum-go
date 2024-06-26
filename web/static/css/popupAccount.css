@@ -1,8 +1,6 @@
 
 @import url('https://fonts.googleapis.com/css?family=Montserrat:400,800');
 
-
-
 #closePopUpAccount {
     position: relative;
     left: 95vw;
@@ -99,6 +97,9 @@
 
 #accountWindow {
     display: none;
+	position: fixed;
+	top: 3vh;
+	z-index: 1000;
 }
 
 .formContainer {
@@ -209,4 +210,12 @@
 
 .accountPopUp.rightPanelActive .overlayRight {
 	transform: translateX(20%);
+}
+
+.blur {
+	filter: blur(5px);
+}
+
+.noScroll {
+	overflow: hidden;
 }
