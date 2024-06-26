@@ -1,7 +1,8 @@
 package main
 
-import "fmt"
+import "forum/internal/api/bdd"
 
 func main() {
-	fmt.Println("Hello World ! ")
+	bdd.Test()
+
 }
