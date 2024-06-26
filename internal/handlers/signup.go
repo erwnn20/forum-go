@@ -1,6 +1,8 @@
 package handlers
 
 import (
+	"forum/internal/utils"
+	"github.com/google/uuid"
 	"net/http"
 )
 
@@ -19,4 +21,14 @@ func SignupHandler(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
+	store := utils.GetStore()
+	session, _ := store.Get(r, "cookie-name")
+	session.Values["authenticated"] = true
+	session.Values["username"] = username
+	session.Values["userId"] = uuid.NewString()
+	err := session.Save(r, w)
+	if err != nil {
+		return
+	}
+	http.Redirect(w, r, "/", http.StatusFound)
 }
