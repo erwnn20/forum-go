@@ -4,10 +4,10 @@ import (
 	"database/sql"
 	"errors"
 	"fmt"
-	_ "github.com/lib/pq"
 	_ "github.com/mattn/go-sqlite3"
 	"golang.org/x/crypto/bcrypt"
 	"log"
+	"path/filepath"
 )
 
 type User struct {
@@ -20,19 +20,16 @@ type User struct {
 	ConnexionDate     string
 }
 
-//var FilePath, _ = filepath.Abs("")
+var FilePath, _ = filepath.Abs("")
 
+// HidePassWord crypt the passWord
 func HidePassWord(passWord string) string {
-	//fmt.Println(passWord)
 	passWordInByte := []byte(passWord)
-	//fmt.Println(passWordInByte)
 
-	// Hashing the password with the default cost of 10
 	hashedPassword, err := bcrypt.GenerateFromPassword(passWordInByte, bcrypt.DefaultCost)
 	if err != nil {
 		panic(err)
 	}
-	//fmt.Println(string(hashedPassword))
 
 	// Comparing the password with the hash
 	err = bcrypt.CompareHashAndPassword(hashedPassword, passWordInByte)
@@ -40,20 +37,22 @@ func HidePassWord(passWord string) string {
 	return string(hashedPassword)
 }
 
+// Connect the dataBase and return the pointer of the dataBase
 func Connect() *sql.DB {
-	connectStr := "postgres://postgres:secret@localhost:5432/bdd?sslmode=disable"
-	db, err := sql.Open("postgres", connectStr)
+	connectStr := FilePath + "/internal/api/bdd/dataBase.db"
+
+	db, err := sql.Open("sqlite3", connectStr)
 	if err != nil {
 		log.Fatal(err)
 	}
 	if err = db.Ping(); err != nil {
 		log.Fatal(err)
 	}
-
 	return db
 }
 
-func unConnect(db *sql.DB) {
+// DisConnect the dataBase
+func DisConnect(db *sql.DB) {
 	err := db.Close()
 	if err != nil {
 		return
@@ -61,77 +60,122 @@ func unConnect(db *sql.DB) {
 }
 
 func Test() {
+
 	db := Connect()
-
+	DeleteTablePosts(db)
 	DeleteTableUsers(db)
+	DeleteTableCommentaries(db)
+	DeleteTableReactions(db)
+
 	CreateTableUser(db)
+	CreateTablePosts(db)
+	CreateTableCommentaries(db)
+	CreateTableReactions(db)
 
-	user := User{
-		IdUser:            2,
-		Name:              "coco",
-		Email:             "email",
-		PassWord:          HidePassWord("test"),
-		DateCreateAccount: "2023-06-18",
-		ImagePp:           "nil",
-		ConnexionDate:     "2023-06-18",
-	}
-	insertUser(db, user)
-	user2 := User{
-		IdUser:            1,
-		Name:              "cocoz",
-		Email:             "emaile",
-		PassWord:          HidePassWord("teste"),
-		DateCreateAccount: "2023-06-18",
-		ImagePp:           "nil",
-		ConnexionDate:     "2023-06-18",
-	}
-	TestUserForCreate(db, user2)
-
-	unConnect(db)
-
-	/*
-
-
-
-		pk := insertUser(db, user)
-		fmt.Printf("IdUser: %d\n", pk)
-		var idUser int
-		var name string
-		var email string
-		var passWord string
-
-		query := `SELECT idUser, name, email, passWord FROM users WHERE idUser = $1`
-		err = db.QueryRow(query, pk).Scan(&idUser, &name, &email, &passWord)
-		if err != nil {
-			log.Fatal(err)
-		}
-		fmt.Println("idUser: ", idUser)
-		fmt.Println("name: ", name)
-		fmt.Println("email: ", email)
-		fmt.Println("passWord: ", passWord)
-
-	*/
+	DisConnect(db)
 
 }
 
+// CreateTableUser with param pointer of dataBaseUser create user in dataBase users Table
 func CreateTableUser(db *sql.DB) {
 	query := `CREATE TABLE IF NOT EXISTS users (
-    idUser SERIAL PRIMARY KEY ,
-    name TEXT NOT NULL,
-    email TEXT NOT NULL UNIQUE,
-    passWord TEXT NOT NULL,
-    dateCreateAccount TIMESTAMP,
-    imagePp TEXT,
-    connexionDate TIMESTAMP
-)`
+		id INTEGER PRIMARY KEY AUTOINCREMENT,
+		name TEXT NOT NULL UNIQUE,
+		email TEXT NOT NULL UNIQUE,
+		passWord TEXT NOT NULL,
+		dateCreateAccount DATE NOT NULL,
+		imagePp TEXT,
+		connexionDate DATE
+	);`
 	_, err := db.Exec(query)
 	if err != nil {
 		log.Fatal(err)
 	}
 }
 
+// DeleteTableUsers with param pointer of dataBaseUser delete the users Table in dataBase
 func DeleteTableUsers(db *sql.DB) {
-	query := `DROP TABLE users`
+	query := `DROP TABLE IF EXISTS users;`
+	_, err := db.Exec(query)
+	if err != nil {
+		log.Fatal(err)
+	}
+}
+
+// CreateTablePosts with param pointer of dataBaseUser create user in dataBase posts Table
+func CreateTablePosts(db *sql.DB) {
+	query := `CREATE TABLE IF NOT EXISTS posts(
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    title TEXT NOT NULL,
+	topicId TEXT NOT NULL,
+	textContent TEXT,
+	imgPost TEXT,
+  	datePost DATE NOT NULL,
+  	idUser INTEGER NOT NULL,
+  	FOREIGN KEY (idUser) REFERENCES users(iD)
+	);`
+	_, err := db.Exec(query)
+	if err != nil {
+		log.Fatal(err)
+	}
+}
+
+// DeleteTablePosts with param pointer of dataBaseUser delete the posts Table in dataBase
+func DeleteTablePosts(db *sql.DB) {
+	query := `DROP TABLE IF EXISTS posts;`
+	_, err := db.Exec(query)
+	if err != nil {
+		log.Fatal(err)
+	}
+}
+
+// CreateTableCommentaries with param pointer of dataBaseUser create commentaries in dataBase commentaries Table
+func CreateTableCommentaries(db *sql.DB) {
+	query := `CREATE TABLE IF NOT EXISTS commentaries(
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    idUser INTEGER NOT NULL,
+    idPost INTEGER NOT NULL,
+    dateCommentary DATE NOT NULL,
+	imgContent TEXT,
+	textContent TEXT,
+    FOREIGN KEY (idUser) REFERENCES users(id),
+    FOREIGN KEY (idPost) REFERENCES posts(id)
+);`
+	_, err := db.Exec(query)
+	if err != nil {
+		log.Fatal(err)
+	}
+}
+
+// DeleteTableCommentaries with param pointer of dataBaseUser delete the commentaries Table in dataBase
+func DeleteTableCommentaries(db *sql.DB) {
+	query := `DROP TABLE IF EXISTS commentaries;`
+	_, err := db.Exec(query)
+	if err != nil {
+		log.Fatal(err)
+	}
+}
+
+// CreateTableReactions with param pointer of dataBaseUser create commentaries in dataBase reactions Table
+func CreateTableReactions(db *sql.DB) {
+	query := `CREATE TABLE IF NOT EXISTS reactions(
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    idPost INTEGER NOT NULL,
+    idUser INTEGER NOT NULL,
+    likeOrDislike INTEGER DEFAULT 0,
+    reaction TEXT,
+    FOREIGN KEY (idPost) REFERENCES posts(id),
+    FOREIGN KEY (idUser) REFERENCES users(id)
+);`
+	_, err := db.Exec(query)
+	if err != nil {
+		log.Fatal(err)
+	}
+}
+
+// DeleteTableReactions with param pointer of dataBaseUser create reactions in dataBase reactions Table
+func DeleteTableReactions(db *sql.DB) {
+	query := `DROP TABLE IF EXISTS reactions;`
 	_, err := db.Exec(query)
 	if err != nil {
 		log.Fatal(err)
@@ -139,10 +183,10 @@ func DeleteTableUsers(db *sql.DB) {
 }
 
 // TestUserForCreate test if the username and email are unique
-func TestUserForCreate(db *sql.DB, user User) bool {
+func TestUserForCreate(db *sql.DB, name string, email string) bool {
 	query := `SELECT COUNT(*) FROM users WHERE name = $1 OR email = $2`
 	var count int
-	err := db.QueryRow(query, user.Name, user.Email).Scan(&count)
+	err := db.QueryRow(query, name, email).Scan(&count)
 	if err != nil {
 		log.Fatal(err)
 	}
@@ -170,10 +214,10 @@ func ConnectAccount(db *sql.DB, user User) bool {
 }
 
 func insertUser(db *sql.DB, user User) int {
-	query := `INSERT INTO users (idUser, name, email, passWord) 
-				VALUES ($1, $2, $3, $4) RETURNING idUser`
+	query := `INSERT INTO users (name, email, passWord) 
+				VALUES ($1, $2, $3) RETURNING idUser`
 	var pk int
-	err := db.QueryRow(query, user.IdUser, user.Name, user.Email, user.PassWord).Scan(&pk)
+	err := db.QueryRow(query, user.Name, user.Email, user.PassWord).Scan(&pk)
 	if err != nil {
 		if errors.Is(err, sql.ErrNoRows) {
 			log.Fatal("No rows found with ID ", pk)
@@ -184,40 +228,51 @@ func insertUser(db *sql.DB, user User) int {
 }
 
 /*
-creer la meme bdd
-
 -- Création de la table users si elle n'existe pas
-CREATE TABLE IF NOT EXISTS users (
-    idUser INTEGER PRIMARY KEY AUTOINCREMENT,
-    name TEXT NOT NULL,
-    email TEXT NOT NULL UNIQUE,
-    passWord TEXT NOT NULL,
-    dateCreateAccount DATE,
-    imagePp TEXT,
-    connexionDate DATETIME
-);
+query := `CREATE TABLE IF NOT EXISTS users (
+		id INTEGER PRIMARY KEY AUTOINCREMENT,
+		name TEXT NOT NULL UNIQUE,
+		email TEXT NOT NULL UNIQUE,
+		passWord TEXT NOT NULL,
+		dateCreateAccount DATE NOT NULL,
+		imagePp TEXT,
+		connexionDate DATE
+	);`
 
 -- Création de la table posts si elle n'existe pas
-CREATE TABLE IF NOT EXISTS posts (
-    idPost INTEGER PRIMARY KEY AUTOINCREMENT,
-    name TEXT NOT NULL,
-    time DATE,
-    category TEXT NOT NULL,
-    ImagePost TEXT,
-    dateCreatePost DATE NOT NULL,
-    idUserCreatePost INTEGER NOT NULL,
-    FOREIGN KEY (idUserCreatePost) REFERENCES users(idUser)
-);
+query := `CREATE TABLE IF NOT EXISTS posts(
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    title TEXT NOT NULL,
+	topicId TEXT NOT NULL,
+	textContent TEXT,
+	imgPost TEXT,
+  	datePost DATE NOT NULL,
+  	idUser INTEGER NOT NULL,
+  	FOREIGN KEY (idUser) REFERENCES users(iD)
+	);`
 
--- Création de la table likes si elle n'existe pas
-CREATE TABLE IF NOT EXISTS likes (
-    idLikeOrDislike INTEGER PRIMARY KEY AUTOINCREMENT,
+-- Création de la table commentaries si elle n'existe pas
+query := `CREATE TABLE IF NOT EXISTS commentaries(
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    idUser INTEGER NOT NULL,
+    idPost INTEGER NOT NULL,
+    dateCommentary DATE NOT NULL,
+	imgContent TEXT,
+	textContent TEXT,
+    FOREIGN KEY (idUser) REFERENCES users(id),
+    FOREIGN KEY (idPost) REFERENCES posts(id)
+);`
+
+-- Création de la table reactions si elle n'existe pas
+query := `CREATE TABLE IF NOT EXISTS reactions(
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
     idPost INTEGER NOT NULL,
     idUser INTEGER NOT NULL,
-    like INTEGER DEFAULT 1,
-    FOREIGN KEY (idPost) REFERENCES posts(idPost),
-    FOREIGN KEY (idUser) REFERENCES users(idUser)
-);
+    likeOrDislike INTEGER DEFAULT 0,
+    reaction TEXT,
+    FOREIGN KEY (idPost) REFERENCES posts(id),
+    FOREIGN KEY (idUser) REFERENCES users(id)
+);`
 
 
 
