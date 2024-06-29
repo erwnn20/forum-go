@@ -4,6 +4,7 @@ import (
 	"fmt"
 	"forum/internal/handlers"
 	"forum/internal/utils"
+	"forum/internal/utils/post"
 	"net/http"
 )
 
@@ -20,7 +21,13 @@ func StartServer() {
 	http.HandleFunc("/signup", handlers.SignupHandler)
 	http.HandleFunc("/signin", handlers.SigninHandler)
 
-	fmt.Println("Server started on port 8080\nhttp://localhost:8080")
+	// for test
+	http.HandleFunc("/echo", post.HandleTopicWS)
+	http.HandleFunc("/test", func(w http.ResponseWriter, r *http.Request) {
+		http.ServeFile(w, r, "web/test/index.html")
+	})
+
+	fmt.Println("Server started on port 8080 \nhttp://localhost:8080")
 	err := http.ListenAndServe(":8080", nil)
 	if err != nil {
 		return
