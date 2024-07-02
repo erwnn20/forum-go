@@ -18,6 +18,7 @@ type User struct {
 	PassWord          string
 	DateCreateAccount time.Time
 	ImagePp           string
+	Authority         int
 	ConnexionDate     time.Time
 }
 
@@ -101,6 +102,7 @@ func Test() {
 		PassWord:          HidePassWord("password123"),
 		DateCreateAccount: time.Now(),
 		ImagePp:           "profile.png",
+		Authority:         1,
 		ConnexionDate:     time.Now(),
 	}
 	newPost := Post{
@@ -108,7 +110,7 @@ func Test() {
 		Title:       "Qualification France",
 		TextContent: "test",
 		ImgContent:  "",
-		DatePost:    time.Now(), /*.Format("2006-01-02 15:04:05")*/
+		DatePost:    time.Now(),
 		IdUser:      1,
 		TopicId:     1,
 	}
@@ -181,6 +183,7 @@ func CreateTableUser(db *sql.DB) {
 		passWord TEXT NOT NULL,
 		dateCreateAccount DATE NOT NULL,
 		imagePp TEXT,
+		authority INTEGER,
 		connexionDate DATE
 	);`
 	_, err := db.Exec(query)
@@ -304,10 +307,10 @@ func DeleteTableTopics(db *sql.DB) {
 
 // InsertUser with param pointer of dataBaseUser and struct User
 func InsertUser(db *sql.DB, user User) int {
-	query := `INSERT INTO users (name, email, passWord, dateCreateAccount, imagePp, connexionDate) 
-				VALUES (?, ?, ?, ?, ?, ?) RETURNING id`
+	query := `INSERT INTO users (name, email, passWord, dateCreateAccount, imagePp, authority, connexionDate) 
+				VALUES (?, ?, ?, ?, ?, ?, ?) RETURNING id`
 	var pk int
-	err := db.QueryRow(query, user.Name, user.Email, user.PassWord, user.DateCreateAccount, user.ImagePp, user.ConnexionDate).Scan(&pk)
+	err := db.QueryRow(query, user.Name, user.Email, user.PassWord, user.DateCreateAccount, user.ImagePp, user.Authority, user.ConnexionDate).Scan(&pk)
 	if err != nil {
 		if errors.Is(err, sql.ErrNoRows) {
 			log.Fatal("No rows found with ID ", pk)
@@ -421,58 +424,7 @@ func ConnectAccount(db *sql.DB, user User) bool {
 
 }
 
-/*
--- Création de la table users si elle n'existe pas
-query := `CREATE TABLE IF NOT EXISTS users (
-		id INTEGER PRIMARY KEY AUTOINCREMENT,
-		name TEXT NOT NULL UNIQUE,
-		email TEXT NOT NULL UNIQUE,
-		passWord TEXT NOT NULL,
-		dateCreateAccount DATE NOT NULL,
-		imagePp TEXT,
-		connexionDate DATE
-	);`
-
--- Création de la table posts si elle n'existe pas
-query := `CREATE TABLE IF NOT EXISTS posts(
-    id INTEGER PRIMARY KEY AUTOINCREMENT,
-    title TEXT NOT NULL,
-	topicId TEXT NOT NULL,
-	textContent TEXT,
-	imgPost TEXT,
-  	datePost DATE NOT NULL,
-  	idUser INTEGER NOT NULL,
-  	FOREIGN KEY (idUser) REFERENCES users(iD)
-	);`
-
--- Création de la table commentaries si elle n'existe pas
-query := `CREATE TABLE IF NOT EXISTS commentaries(
-    id INTEGER PRIMARY KEY AUTOINCREMENT,
-    idUser INTEGER NOT NULL,
-    idPost INTEGER NOT NULL,
-    dateCommentary DATE NOT NULL,
-	imgContent TEXT,
-	textContent TEXT,
-    FOREIGN KEY (idUser) REFERENCES users(id),
-    FOREIGN KEY (idPost) REFERENCES posts(id)
-);`
-
--- Création de la table reactions si elle n'existe pas
-query := `CREATE TABLE IF NOT EXISTS reactions(
-    id INTEGER PRIMARY KEY AUTOINCREMENT,
-    idPost INTEGER NOT NULL,
-    idUser INTEGER NOT NULL,
-    likeOrDislike INTEGER DEFAULT 0,
-    reaction TEXT,
-    FOREIGN KEY (idPost) REFERENCES posts(id),
-    FOREIGN KEY (idUser) REFERENCES users(id)
-);`
-
-
-*/
 //b2ffe8bfad82a21690198cf50c416dda0ef5015d51eed056e1ec80d297314bbf
 //docker exec -ti pg-container psql -U postgres
 //\c bdd
 // \dt
-
-//fonction set et update
