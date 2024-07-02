@@ -1,6 +1,6 @@
-var output = document.getElementById("output");
-var socketTopic = new WebSocket("ws://localhost:8080/echo/topic");
-var imgTopic64 = '';
+const output = document.getElementById("output");
+const socketTopic = new WebSocket("ws://localhost:8080/echo/topic");
+let imgTopic64 = '';
 
 socketTopic.onopen = function () {
     sendPost()
@@ -105,8 +105,8 @@ function setPosts(postList) {
 }
 
 function sendPost() {
-    var titleInput = document.getElementById("title");
-    var textInput = document.getElementById("textInput");
+    const titleInput = document.getElementById("title");
+    const textInput = document.getElementById("textInput");
 
     socketTopic.send(JSON.stringify({
         topicUD: 0,
@@ -119,9 +119,9 @@ function sendPost() {
 }
 
 document.getElementById('imageInput').addEventListener('change', function (event) {
-    var file = event.target.files[0];
-    var error = document.getElementById('error');
-    var preview = document.getElementById('preview');
+    const file = event.target.files[0];
+    const error = document.getElementById('error');
+    const preview = document.getElementById('preview');
 
     if (file) {
         if (!file.type.startsWith('image/')) {
@@ -133,7 +133,7 @@ document.getElementById('imageInput').addEventListener('change', function (event
         }
 
         error.classList.add('hide');
-        var reader = new FileReader();
+        const reader = new FileReader();
         reader.onload = function (e) {
             preview.src = e.target.result;
             preview.style.display = '';

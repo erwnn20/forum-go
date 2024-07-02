@@ -1,5 +1,5 @@
-var socketComment = new WebSocket("ws://localhost:8080/echo/commentary");
-var imgComment64 = ''
+const socketComment = new WebSocket("ws://localhost:8080/echo/commentary");
+let imgComment64 = '';
 
 function sendComment(index) {
     const postID = parseInt(document.querySelectorAll('.commentSection')[index].getAttribute('data-ID'))
@@ -49,10 +49,10 @@ function newComment(index) {
 }
 
 function imgCommentUpdate(index) {
-    var inputElement = document.querySelectorAll('.commentImage')[index]
-    var file = inputElement.files[0];
-    var error = document.querySelectorAll('.errorComment')[index];
-    var preview = document.querySelectorAll('.previewComment')[index];
+    const inputElement = document.querySelectorAll('.commentImage')[index];
+    const file = inputElement.files[0];
+    const error = document.querySelectorAll('.errorComment')[index];
+    const preview = document.querySelectorAll('.previewComment')[index];
 
     if (file) {
         if (!file.type.startsWith('image/')) {
@@ -64,7 +64,7 @@ function imgCommentUpdate(index) {
         }
 
         error.classList.add('hide');
-        var reader = new FileReader();
+        const reader = new FileReader();
         reader.onload = function (e) {
             preview.src = e.target.result;
             preview.style.display = '';
