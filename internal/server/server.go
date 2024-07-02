@@ -4,8 +4,8 @@ import (
 	"fmt"
 	"forum/internal/handlers"
 	"forum/internal/utils"
-	"forum/internal/utils/post"
 	"net/http"
+	"strings"
 )
 
 func StartServer() {
@@ -21,8 +21,14 @@ func StartServer() {
 	http.HandleFunc("/signup", handlers.SignupHandler)
 	http.HandleFunc("/signin", handlers.SigninHandler)
 
+	http.HandleFunc("/echo/", func(w http.ResponseWriter, r *http.Request) {
+		if strings.HasPrefix(r.URL.Path, "/echo/") {
+			handlers.HandleWS(w, r)
+		} else {
+			http.NotFound(w, r)
+		}
+	})
 	// for test
-	http.HandleFunc("/echo", post.HandleTopicWS)
 	http.HandleFunc("/test", func(w http.ResponseWriter, r *http.Request) {
 		http.ServeFile(w, r, "web/test/index.html")
 	})

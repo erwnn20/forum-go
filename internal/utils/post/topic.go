@@ -32,7 +32,7 @@ func getTopicById(ID int) *Topic {
 	return nil
 }
 
-func (topic *Topic) newPost(values *WsMessage) {
+func (topic *Topic) newPost(values *WsTopicMessage) {
 	NewPost(values.Title, values.TextContent, values.ImgData, time.Now(), topic.ID, values.UserID)
 }
 
@@ -45,12 +45,7 @@ func (topic *Topic) GetPosts() (output []FrontPost) {
 	return
 }
 
-var upgrader = websocket.Upgrader{
-	ReadBufferSize:  1024,
-	WriteBufferSize: 1024,
-}
-
-type WsMessage struct {
+type WsTopicMessage struct {
 	TopicID     int    `json:"topicID"`
 	UserID      int    `json:"userID"`
 	Title       string `json:"title"`
@@ -59,9 +54,13 @@ type WsMessage struct {
 }
 
 func HandleTopicWS(w http.ResponseWriter, r *http.Request) {
+	var upgrader = websocket.Upgrader{
+		ReadBufferSize:  1024,
+		WriteBufferSize: 1024,
+	}
 	conn, _ := upgrader.Upgrade(w, r, nil)
 
-	var msgOutput = new(WsMessage)
+	var msgOutput = new(WsTopicMessage)
 
 	for {
 		msgType, msg, errMsg := conn.ReadMessage()

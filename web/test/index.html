@@ -37,133 +37,53 @@
             max-width: 300px;
             max-height: 300px;
         }
+
+        .double-buttons {
+            display: flex;
+            align-items: center;
+        }
+
+        .show-comment-button {
+            display: flex;
+            align-items: center;
+        }
+
+        .comment-content {
+            background-color: gray;
+        }
+
+        .comment-container pre {
+            margin: 0;
+        }
+
+        .error {
+            color: red;
+        }
+
+        .hide {
+            display: none;
+        }
     </style>
 </head>
 
 <body>
-    <form onsubmit="send()">
+    <form onsubmit="sendPost()">
         <input id="title" type="text" required />
         <div>
             <label for="imageInput"></label>
             <input type="file" id="imageInput" accept="image/*">
             <img id="preview" src="" alt="Image Preview" style="display: none;">
-            <p id="error" style="color: red; display: none;">Please select a valid image file.</p>
+            <p id="error" class="error hide">Please select a valid image file.</p>
         </div>
         <input id="textInput" type="text" />
         <button type="submit">Send</button>
     </form>
+    
     <div id="output"></div>
 
-    <script>
-        var output = document.getElementById("output");
-        var socket = new WebSocket("ws://localhost:8080/echo");
-        var imgBase64 = '';
+    <script src="/static/scripts/postWS.js"></script>
+    <script src="/static/scripts/commentWS.js"></script>
 
-        socket.onopen = function () {
-            send()
-        };
-
-        socket.onmessage = function (e) {
-            output.innerHTML = ""
-            const postList = e.data !== "null" ? JSON.parse(e.data) : [];
-            setPosts(postList)
-        };
-
-        function setPosts(postList) {
-            const userSvg = `<svg class="userIcon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256">
-            <g style="stroke: none; stroke-width: 0; stroke-dasharray: none; stroke-linecap: butt; stroke-linejoin: miter; stroke-miterlimit: 10; fill: none; fill-rule: nonzero; opacity: 1;"
-               transform="translate(1.4065934065934016 1.4065934065934016) scale(2.81 2.81)">
-                <path d="M 45 90 C 20.187 90 0 69.813 0 45 C 0 20.187 20.187 0 45 0 c 24.813 0 45 20.187 45 45 C 90 69.813 69.813 90 45 90 z M 45 2 C 21.29 2 2 21.29 2 45 c 0 23.71 19.29 43 43 43 c 23.71 0 43 -19.29 43 -43 C 88 21.29 68.71 2 45 2 z"
-                      style="stroke: none; stroke-width: 1; stroke-dasharray: none; stroke-linecap: butt; stroke-linejoin: miter; stroke-miterlimit: 10; fill: rgb(0,0,0); fill-rule: nonzero; opacity: 1;"
-                      transform=" matrix(1 0 0 1 0 0) " stroke-linecap="round"/>
-                <path d="M 45 51.117 c -8.632 0 -15.655 -7.023 -15.655 -15.655 S 36.368 19.808 45 19.808 s 15.654 7.023 15.654 15.655 S 53.632 51.117 45 51.117 z M 45 21.808 c -7.529 0 -13.655 6.125 -13.655 13.655 S 37.471 49.117 45 49.117 s 13.654 -6.125 13.654 -13.655 S 52.529 21.808 45 21.808 z"
-                      style="stroke: none; stroke-width: 1; stroke-dasharray: none; stroke-linecap: butt; stroke-linejoin: miter; stroke-miterlimit: 10; fill: rgb(0,0,0); fill-rule: nonzero; opacity: 1;"
-                      transform=" matrix(1 0 0 1 0 0) " stroke-linecap="round"/>
-                <path d="M 45 90 c -7.53 0 -14.986 -1.9 -21.56 -5.495 l -0.521 -0.284 V 71.197 c 0 -12.175 9.905 -22.08 22.081 -22.08 c 12.176 0 22.081 9.905 22.081 22.08 v 13.023 l -0.521 0.284 C 59.985 88.1 52.53 90 45 90 z M 24.919 83.03 C 31.072 86.283 38.002 88 45 88 s 13.928 -1.717 20.081 -4.97 V 71.197 c 0 -11.072 -9.009 -20.08 -20.081 -20.08 s -20.081 9.008 -20.081 20.08 V 83.03 z"
-                      style="stroke: none; stroke-width: 1; stroke-dasharray: none; stroke-linecap: butt; stroke-linejoin: miter; stroke-miterlimit: 10; fill: rgb(0,0,0); fill-rule: nonzero; opacity: 1;"
-                      transform=" matrix(1 0 0 1 0 0) " stroke-linecap="round"/>
-            </g>
-        </svg>`
-            const postRating = `<div class="commentRating">
-            <p class="commentScore">rating</p>
-            <button class="like" type="button">👍</button>
-            <button class="dislike" type="button">👎</button>
-        </div>`
-
-            if (postList != null)
-                postList.forEach(postData => {
-                    const post = document.createElement("div");
-                    post.classList.add('commentSection');
-
-                    const userInfos = document.createElement("div");
-                    userInfos.classList.add("user");
-                    userInfos.innerHTML += `<h3>${postData.User.Name}</h3>`;
-                    userInfos.innerHTML += userSvg;
-                    userInfos.innerHTML += `<p>rang</p>`;
-                    post.appendChild(userInfos);
-
-                    const messageInfos = document.createElement("div");
-                    messageInfos.classList.add("message");
-                    const date = new Date(postData.DatePost);
-                    messageInfos.innerHTML += `<div class="postTitle"><h4>${postData.Title}</h4><pre>posted on ${date}</pre></div>`;
-                    messageInfos.innerHTML += `<p class="messageEnd">${postData.TextContent}</p>`;
-                    if (postData.ImgContent) {
-                        messageInfos.innerHTML += `<img src="/static/img/${postData.ImgContent}" alt="post image">`;
-                    }
-                    messageInfos.innerHTML += postRating;
-                    post.appendChild(messageInfos);
-
-                    output.appendChild(post);
-                });
-            else console.error('postList not found');
-        }
-
-
-        function send() {
-            var textInput = document.getElementById("textInput");
-            var titleInput = document.getElementById("title");
-
-            socket.send(JSON.stringify({
-                topicUD: 0,
-                userID: 1,
-                title: titleInput.value,
-                textContent: textInput.value,
-                imgData: imgBase64,
-            }));
-            textInput.value = '';
-            titleInput.value = '';
-            imgBase64 = '';
-        }
-
-        document.getElementById('imageInput').addEventListener('change', function (event) {
-            var file = event.target.files[0];
-            var error = document.getElementById('error');
-            var preview = document.getElementById('preview');
-
-            if (file) {
-                if (!file.type.startsWith('image/')) {
-                    error.style.display = 'block';
-                    preview.style.display = 'none';
-                    preview.src = '';
-                    event.target.value = '';
-                    return;
-                }
-
-                error.style.display = 'none';
-                var reader = new FileReader();
-                reader.onload = function (e) {
-                    preview.src = e.target.result;
-                    preview.style.display = 'block';
-                    imgBase64 = e.target.result.split(',')[1];;
-                };
-                reader.readAsDataURL(file);
-            } else {
-                error.style.display = 'block';
-                preview.style.display = 'none';
-                preview.src = '';
-            }
-        });
-    </script>
 </body>
 
 </html>

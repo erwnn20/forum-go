@@ -24,12 +24,12 @@ type Post struct {
 
 func NewPost(title string, textContent string, imgBase64 string, datePost time.Time, topicID int, userID int) *Post {
 	var ID = len(postList)
-	var newPost = &Post{ID: ID, Title: title, TextContent: textContent, ImgContent: imgSave(ID, imgBase64), DatePost: datePost, TopicID: topicID, UserID: userID}
+	var newPost = &Post{ID: ID, Title: title, TextContent: textContent, ImgContent: imgSavePost(ID, imgBase64), DatePost: datePost, TopicID: topicID, UserID: userID}
 	postList = append(postList, newPost)
 	return newPost
 }
 
-func imgSave(postID int, imgData64 string) (imgPath string) {
+func imgSavePost(postID int, imgData64 string) (imgPath string) {
 	imgPath = ""
 	if imgData64 != "" {
 		imgPath = fmt.Sprintf("img_post%d.png", postID)
@@ -48,11 +48,22 @@ func imgSave(postID int, imgData64 string) (imgPath string) {
 }
 
 func (post *Post) toFront() (output FrontPost) {
+	output.ID = post.ID
 	output.Title = post.Title
 	output.TextContent = post.TextContent
 	output.ImgContent = post.ImgContent
-	output.DatePost = post.DatePost
+	output.Date = post.DatePost
 	output.User = *getUserById(post.UserID)
+	output.Comments = post.getComments()
+	return
+}
+
+func (post *Post) getComments() (output []FrontCommentary) {
+	for _, comment := range commentaryList {
+		if comment.PostID == post.ID {
+			output = append(output, comment.toFront())
+		}
+	}
 	return
 }
 
@@ -66,9 +77,11 @@ func getPostById(ID int) *Post {
 }
 
 type FrontPost struct {
+	ID          int
 	Title       string
 	TextContent string
 	ImgContent  string
-	DatePost    time.Time
+	Date        time.Time
 	User        User
+	Comments    []FrontCommentary
 }
