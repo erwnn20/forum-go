@@ -121,7 +121,7 @@ func Test() {
 	}
 	newReaction := Reaction{
 		Id:              1,
-		LikeOrDislike:   0,
+		LikeOrDislike:   -1,
 		ReactionContent: "",
 		IdPost:          1,
 		IdUser:          1,
@@ -169,6 +169,12 @@ func Test() {
 	TestUserForCreate(db, "John Doe", "johndoe@example.com")
 
 	ConnectAccount(db, newUser)
+
+	likes := CountLike(db, newPost)
+	fmt.Printf("Post ID %d has %d likes.\n", postId, likes)
+
+	dislikes := CountDislike(db, newPost)
+	fmt.Printf("Post ID %d has %d likes.\n", postId, dislikes)
 
 	DisConnect(db)
 
@@ -380,7 +386,7 @@ func InsertCommentary(db *sql.DB, commentary Commentary) int {
 	return pk
 }
 
-// SetConnexionDateUser change connection time of one user in users tables
+// SetConnexionDateUser with param pointer of dataBaseUser and struct User change connection time of one user in users tables
 func SetConnexionDateUser(db *sql.DB, user User) string {
 	query := `UPDATE users
 	SET connexionDate = ?
@@ -393,7 +399,7 @@ func SetConnexionDateUser(db *sql.DB, user User) string {
 	return newConnexionDate
 }
 
-// TestUserForCreate test if the username and email are unique and return true when account creation may be affected
+// TestUserForCreate with param pointer of dataBaseUser, a name and an email ,test if the username and email are unique and return true when account creation may be affected
 func TestUserForCreate(db *sql.DB, name string, email string) bool {
 	query := `SELECT COUNT(*) FROM users WHERE name = $1 OR email = $2`
 	var count int
@@ -408,7 +414,7 @@ func TestUserForCreate(db *sql.DB, name string, email string) bool {
 	return true
 }
 
-// ConnectAccount test if the email and passWord are the same to the User struct and return true when there is a good account
+// ConnectAccount with param pointer of dataBaseUser and struct User test if the email and passWord are the same to the User struct and return true when there is a good account
 func ConnectAccount(db *sql.DB, user User) bool {
 	query := `SELECT name FROM users WHERE email = $1 OR passWord = $2`
 	var nameIfAccountGood string
@@ -422,6 +428,28 @@ func ConnectAccount(db *sql.DB, user User) bool {
 	}
 	return false
 
+}
+
+// CountLike with param pointer of dataBaseUser and struct Post return the number of like of post given
+func CountLike(db *sql.DB, post Post) int {
+	query := `SELECT COUNT(*) FROM reactions WHERE likeOrDislike = 1 AND idPost = ?`
+	var likeCount int
+	err := db.QueryRow(query, post.Id).Scan(&likeCount)
+	if err != nil {
+		log.Fatal(err)
+	}
+	return likeCount
+}
+
+// CountDislike with param pointer of dataBaseUser and struct Post return the number of dislike of post given
+func CountDislike(db *sql.DB, post Post) int {
+	query := `SELECT COUNT(*) FROM reactions WHERE likeOrDislike = -1 AND idPost = ?`
+	var disLikeCount int
+	err := db.QueryRow(query, post.Id).Scan(&disLikeCount)
+	if err != nil {
+		log.Fatal(err)
+	}
+	return disLikeCount
 }
 
 //b2ffe8bfad82a21690198cf50c416dda0ef5015d51eed056e1ec80d297314bbf
