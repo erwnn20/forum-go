@@ -2,6 +2,7 @@ package server
 
 import (
 	"fmt"
+	"forum/internal/api/bdd"
 	"forum/internal/handlers"
 	"forum/internal/utils"
 	"net/http"
@@ -9,6 +10,7 @@ import (
 
 func StartServer() {
 	utils.InitializeSessionStore()
+	bdd.InitBdd()
 
 	fs := http.FileServer(http.Dir("web/static"))
 	http.Handle("/static/", http.StripPrefix("/static/", fs))

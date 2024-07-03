@@ -55,6 +55,11 @@ type Commentary struct {
 }
 
 var FilePath, _ = filepath.Abs("")
+var BddId *sql.DB
+
+func InitBdd() {
+	BddId = Connect()
+}
 
 // HidePassWord crypt the passWord
 func HidePassWord(passWord string) string {
