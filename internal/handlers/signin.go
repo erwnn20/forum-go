@@ -1,6 +1,12 @@
 package handlers
 
-import "net/http"
+import (
+	"fmt"
+	"forum/internal/api/bdd"
+	"forum/internal/utils"
+	"github.com/google/uuid"
+	"net/http"
+)
 
 func SigninHandler(w http.ResponseWriter, r *http.Request) {
 	if r.Method != http.MethodPost {
@@ -16,17 +22,22 @@ func SigninHandler(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	/*
-		include in the part that validates the authentication
+	newUser := bdd.User{
+		Email:    email,
+		PassWord: bdd.HidePassWord(password),
+	}
 
+	if bdd.ConnectAccount(bdd.BddId, newUser) {
 		store := utils.GetStore()
 		session, _ := store.Get(r, "cookie-name")
 		session.Values["authenticated"] = true
-		session.Values["username"] = username
 		session.Values["userId"] = uuid.NewString()
 		err := session.Save(r, w)
 		if err != nil {
 			return
 		}
-		http.Redirect(w, r, "/", http.StatusFound)*/
+		http.Redirect(w, r, "/", http.StatusFound)
+	} else {
+		fmt.Fprintf(w, "The user does not exist")
+	}
 }
