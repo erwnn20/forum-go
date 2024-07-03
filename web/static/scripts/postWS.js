@@ -3,7 +3,7 @@ const socketTopic = new WebSocket("ws://localhost:8080/echo/topic");
 let imgTopic64 = '';
 
 socketTopic.onopen = function () {
-    sendPost()
+    socketTopic.send("get");
 };
 
 socketTopic.onmessage = function (e) {
@@ -69,9 +69,9 @@ function setPosts(postList) {
             commentButtons.innerHTML += `<button class="new-comment-button" type="button" onclick="newComment(${index})">New Commentary</button>`;
             commentContainer.appendChild(commentButtons);
 
-            commentContainer.innerHTML += `<form class="new-comment-form hide" onsubmit="sendComment(${index})" onchange="imgCommentUpdate(${index})">
+           commentContainer.innerHTML += `<form class="new-comment-form hide" onsubmit="sendComment(${index})">
                                                 <div>
-                                                    <input type="file" class="commentImage" accept="image/*">
+                                                    <input type="file" class="commentImage" onchange="imgCommentUpdate(${index})" accept="image/!*">
                                                     <img class="previewComment" src="" alt="Image Preview" style="display: none;">
                                                     <p class="errorComment error hide">Please select a valid image file.</p>
                                                 </div>

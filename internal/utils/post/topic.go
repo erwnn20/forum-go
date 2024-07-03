@@ -68,9 +68,11 @@ func HandleTopicWS(w http.ResponseWriter, r *http.Request) {
 			return
 		}
 
-		err := json.Unmarshal(msg, msgOutput)
-		if err != nil {
-			fmt.Println(err)
+		if string(msg) != "get" {
+			err := json.Unmarshal(msg, msgOutput)
+			if err != nil {
+				fmt.Println(err)
+			}
 		}
 
 		if msgOutput.Title != "" {
@@ -80,7 +82,7 @@ func HandleTopicWS(w http.ResponseWriter, r *http.Request) {
 
 		// send postList from topic back to browser
 		data, _ := json.Marshal(getTopicById(msgOutput.TopicID).GetPosts())
-		if err = conn.WriteMessage(msgType, data); err != nil {
+		if err := conn.WriteMessage(msgType, data); err != nil {
 			fmt.Printf("err socket : %s", err)
 			return
 		}
