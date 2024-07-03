@@ -2,13 +2,39 @@ package server
 
 import (
 	"fmt"
+	"forum/internal/api/auth"
 	"forum/internal/api/bdd"
 	"forum/internal/handlers"
 	"forum/internal/utils"
+	"github.com/joho/godotenv"
+	"golang.org/x/oauth2"
+	"golang.org/x/oauth2/google"
+	"log"
 	"net/http"
+	"os"
 )
 
 func StartServer() {
+	errenv := godotenv.Load()
+	if errenv != nil {
+		log.Fatal("Error loading .env file")
+	}
+
+	clientID := os.Getenv("GOOGLE_CLIENT_ID")
+	clientSecret := os.Getenv("GOOGLE_CLIENT_SEC")
+
+	googleConf := &oauth2.Config{
+		ClientID:     clientID,
+		ClientSecret: clientSecret,
+		RedirectURL:  "http://localhost:8000/auth/callback",
+		Scopes:       []string{"email", "profile"},
+		Endpoint:     google.Endpoint,
+	}
+
+	app := auth.App{
+		GoogleConfig: googleConf,
+	}
+
 	utils.InitializeSessionStore()
 	bdd.InitBdd()
 
@@ -22,8 +48,11 @@ func StartServer() {
 	http.HandleFunc("/signup", handlers.SignupHandler)
 	http.HandleFunc("/signin", handlers.SigninHandler)
 
-	fmt.Println("Server started on port 8080\nhttp://localhost:8080")
-	err := http.ListenAndServe(":8080", nil)
+	http.HandleFunc("/auth/oauth", app.OAuthHandler)
+	http.HandleFunc("/auth/callback", app.OAuthCallbackHandler)
+
+	fmt.Println("Server started on port 8000\nhttp://localhost:8000")
+	err := http.ListenAndServe(":8000", nil)
 	if err != nil {
 		return
 	}
