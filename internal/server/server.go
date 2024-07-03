@@ -8,6 +8,7 @@ import (
 	"forum/internal/utils"
 	"github.com/joho/godotenv"
 	"golang.org/x/oauth2"
+	"golang.org/x/oauth2/github"
 	"golang.org/x/oauth2/google"
 	"log"
 	"net/http"
@@ -23,6 +24,9 @@ func StartServer() {
 	clientID := os.Getenv("GOOGLE_CLIENT_ID")
 	clientSecret := os.Getenv("GOOGLE_CLIENT_SEC")
 
+	githubClientID := os.Getenv("GITHUB_CLIENT_ID")
+	githubClientSecret := os.Getenv("GITHUB_CLIENT_SEC")
+
 	googleConf := &oauth2.Config{
 		ClientID:     clientID,
 		ClientSecret: clientSecret,
@@ -31,8 +35,17 @@ func StartServer() {
 		Endpoint:     google.Endpoint,
 	}
 
+	githubConf := &oauth2.Config{
+		ClientID:     githubClientID,
+		ClientSecret: githubClientSecret,
+		RedirectURL:  "http://localhost:8000/auth/github/callback",
+		Scopes:       []string{"user:email"},
+		Endpoint:     github.Endpoint,
+	}
+
 	app := auth.App{
 		GoogleConfig: googleConf,
+		GithubConfig: githubConf,
 	}
 
 	utils.InitializeSessionStore()
@@ -50,6 +63,9 @@ func StartServer() {
 
 	http.HandleFunc("/auth/oauth", app.OAuthHandler)
 	http.HandleFunc("/auth/callback", app.OAuthCallbackHandler)
+
+	http.HandleFunc("/auth/github/login", app.GithubLoginHandler)
+	http.HandleFunc("/auth/github/callback", app.GithubCallbackHandler)
 
 	fmt.Println("Server started on port 8000\nhttp://localhost:8000")
 	err := http.ListenAndServe(":8000", nil)
