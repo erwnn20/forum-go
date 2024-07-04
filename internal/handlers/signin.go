@@ -21,17 +21,24 @@ func SigninHandler(w http.ResponseWriter, r *http.Request) {
 		http.Error(w, "Only email are required.", http.StatusBadRequest)
 		return
 	}
-
 	newUser := bdd.User{
 		Email:    email,
-		PassWord: bdd.HidePassWord(password),
+		Password: password,
 	}
 
-	if bdd.ConnectAccount(bdd.BddId, newUser) {
+	bdd.PrintTableUser(bdd.DB)
+	var ok, _ = bdd.ConnectAccount(bdd.DB, newUser)
+	if ok {
+		userInfos, _ := bdd.GetInfosUser(bdd.DB, email)
 		store := utils.GetStore()
 		session, _ := store.Get(r, "cookie-name")
 		session.Values["authenticated"] = true
-		session.Values["userId"] = uuid.NewString()
+		session.Values["userId"] = userInfos.Id
+		session.Values["userUUID"] = uuid.NewString()
+		session.Values["username"] = userInfos.Name
+		session.Values["email"] = userInfos.Email
+		session.Values["profilePicture"] = userInfos.ImagePp
+		session.Values["authority"] = userInfos.Authority
 		err := session.Save(r, w)
 		if err != nil {
 			return

@@ -24,22 +24,27 @@ func SignupHandler(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	if bdd.TestUserForCreate(bdd.BddId, username, email) {
+	if bdd.TestUserForCreate(bdd.DB, username, email) {
 		newUser := bdd.User{
 			Name:              username,
 			Email:             email,
-			PassWord:          bdd.HidePassWord(password),
+			Password:          password,
 			DateCreateAccount: time.Now(),
 			ImagePp:           "null",
 			ConnexionDate:     time.Now(),
 		}
 
-		bdd.InsertUser(bdd.BddId, newUser)
+		bdd.InsertUser(bdd.DB, newUser)
+		userInfos, _ := bdd.GetInfosUser(bdd.DB, email)
 		store := utils.GetStore()
 		session, _ := store.Get(r, "cookie-name")
 		session.Values["authenticated"] = true
-		session.Values["username"] = username
-		session.Values["userId"] = uuid.NewString()
+		session.Values["userId"] = userInfos.Id
+		session.Values["userUUID"] = uuid.NewString()
+		session.Values["username"] = userInfos.Name
+		session.Values["email"] = userInfos.Email
+		session.Values["profilePicture"] = userInfos.ImagePp
+		session.Values["authority"] = userInfos.Authority
 		err := session.Save(r, w)
 		if err != nil {
 			return
