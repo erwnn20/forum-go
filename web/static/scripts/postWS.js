@@ -50,13 +50,10 @@ function setPosts(postList) {
             messageInfos.classList.add("message");
             const date = new Date(postData.Date);
             messageInfos.innerHTML += `<div class="postTitle"><h4>${postData.Title}</h4><p>posted on ${date}</p></div>`;
-            const message = document.createElement('p');
-            message.classList.add('messageEnd')
-            if (postData.TextContent)
-                message.innerHTML += `<p>${postData.TextContent}<\p>`;
-            if (postData.ImgContent)
-                message.innerHTML += `<img src="/static/img/${postData.ImgContent}" alt="post image">`;
-            messageInfos.appendChild(message)
+            messageInfos.innerHTML += `<div>
+                                            <p>${postData.TextContent}</p>
+                                            <img src="/static/img/${postData.ImgContent}" alt="post image"/>
+                                       </div>`
 
             messageInfos.innerHTML += postRating;
 
