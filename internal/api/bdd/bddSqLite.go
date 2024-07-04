@@ -174,7 +174,25 @@ func Test() {
 	fmt.Printf("Post ID %d has %d likes.\n", postId, likes)
 
 	dislikes := CountDislike(db, newPost)
-	fmt.Printf("Post ID %d has %d likes.\n", postId, dislikes)
+	fmt.Printf("Post ID %d has %d dislikes.\n", postId, dislikes)
+
+	posts, err := DisplayUserPost(db, newUser)
+	if err != nil {
+		log.Fatal(err)
+	}
+
+	for _, post := range posts {
+		fmt.Printf("Title: %s\nContent: %s\nImgContent: %s\nDate: %s\n\n", post.Title, post.TextContent, post.ImgContent, post.DatePost.Format("2006-01-02 15:04:05"))
+	}
+
+	email := "johndoe@example.com"
+
+	user, err := GetInfosUser(db, email)
+	if err != nil {
+		log.Fatal(err)
+	}
+
+	fmt.Printf("Name: %s\nEmail: %s\nProfile Picture: %s\nAuthority Level: %d\n", user.Name, user.Email, user.ImagePp, user.Authority)
 
 	DisConnect(db)
 
@@ -264,6 +282,7 @@ func DeleteTableCommentaries(db *sql.DB) {
 
 // CreateTableReactions with param pointer of dataBaseUser create commentaries in dataBase reactions Table
 func CreateTableReactions(db *sql.DB) {
+	//likeOrDislike = 0 n reactions, dislike = -1, like = 1
 	query := `CREATE TABLE IF NOT EXISTS reactions(
     id INTEGER PRIMARY KEY AUTOINCREMENT,
     likeOrDislike INTEGER DEFAULT 0,
@@ -416,7 +435,7 @@ func TestUserForCreate(db *sql.DB, name string, email string) bool {
 
 // ConnectAccount with param pointer of dataBaseUser and struct User test if the email and passWord are the same to the User struct and return true when there is a good account
 func ConnectAccount(db *sql.DB, user User) bool {
-	query := `SELECT name FROM users WHERE email = $1 OR passWord = $2`
+	query := `SELECT name FROM users WHERE email = $1 AND passWord = $2`
 	var nameIfAccountGood string
 	err := db.QueryRow(query, user.Email, user.PassWord).Scan(&nameIfAccountGood)
 	if err != nil {
@@ -452,7 +471,52 @@ func CountDislike(db *sql.DB, post Post) int {
 	return disLikeCount
 }
 
+// DisplayUserPost with param pointer of dataBaseUser and struct User return []Post or an error
+func DisplayUserPost(db *sql.DB, user User) ([]Post, error) {
+	query := `SELECT title, textContent, imgContent, datePost FROM posts WHERE idUser = ?`
+	rows, err := db.Query(query, user.Id)
+	if err != nil {
+		return nil, err
+	}
+
+	var posts []Post
+
+	for rows.Next() {
+		var post Post
+		if err := rows.Scan(&post.Title, &post.TextContent, &post.ImgContent, &post.DatePost); err != nil {
+			return nil, err
+		}
+		posts = append(posts, post)
+	}
+
+	if err := rows.Err(); err != nil {
+		return nil, err
+	}
+
+	return posts, nil
+}
+
+// GetInfosUser with param pointer of dataBaseUser and email in string return *User or an error
+func GetInfosUser(db *sql.DB, email string) (*User, error) {
+	query := `SELECT name, email, imagePp, authority FROM users WHERE email = ?`
+	row := db.QueryRow(query, email)
+
+	var user User
+	err := row.Scan(&user.Name, &user.Email, &user.ImagePp, &user.Authority)
+	if err != nil {
+		if err == sql.ErrNoRows {
+			return nil, fmt.Errorf("no user with email %s found", email)
+		}
+		return nil, err
+	}
+
+	return &user, nil
+}
+
 //b2ffe8bfad82a21690198cf50c416dda0ef5015d51eed056e1ec80d297314bbf
 //docker exec -ti pg-container psql -U postgres
 //\c bdd
 // \dt
+
+//fonction qui prends un email et renvoi name, mail, pp, niveau de permissions
+// faire fonction qui supp post, commentaire, like, dislike
