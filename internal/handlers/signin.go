@@ -1,6 +1,13 @@
 package handlers
 
-import "net/http"
+import (
+	"fmt"
+	"forum/internal/api/bdd"
+	"forum/internal/utils"
+	"github.com/google/uuid"
+	"net/http"
+	"time"
+)
 
 func SigninHandler(w http.ResponseWriter, r *http.Request) {
 	if r.Method != http.MethodPost {
@@ -15,18 +22,34 @@ func SigninHandler(w http.ResponseWriter, r *http.Request) {
 		http.Error(w, "Only email are required.", http.StatusBadRequest)
 		return
 	}
+	newUser := bdd.User{
+		Name:              "melvin",
+		Email:             email,
+		Password:          password,
+		DateCreateAccount: time.Now(),
+		ImagePp:           "null",
+		Authority:         1,
+		ConnexionDate:     time.Now(),
+	}
 
-	/*
-		include in the part that validates the authentication
-
+	var ok, _ = bdd.ConnectAccount(bdd.DB, newUser)
+	if ok {
+		userInfos, _ := bdd.GetInfosUser(bdd.DB, email)
 		store := utils.GetStore()
 		session, _ := store.Get(r, "cookie-name")
 		session.Values["authenticated"] = true
-		session.Values["username"] = username
-		session.Values["userId"] = uuid.NewString()
+		session.Values["userId"] = userInfos.Id
+		session.Values["userUUID"] = uuid.NewString()
+		session.Values["username"] = userInfos.Name
+		session.Values["email"] = userInfos.Email
+		session.Values["profilePicture"] = userInfos.ImagePp
+		session.Values["authority"] = userInfos.Authority
 		err := session.Save(r, w)
 		if err != nil {
 			return
 		}
-		http.Redirect(w, r, "/", http.StatusFound)*/
+		http.Redirect(w, r, "/", http.StatusFound)
+	} else {
+		fmt.Fprintf(w, "The user does not exist")
+	}
 }
