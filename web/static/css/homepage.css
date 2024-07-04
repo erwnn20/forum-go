@@ -1,35 +1,57 @@
-body {
-	font-family: 'Montserrat', sans-serif;
-	margin: 0px 0 50px;
-    overflow-x: hidden;
-}
-
-header {
-    background-color: #422D56;
-    color: white;
-}
-
-#banner {
+#layoutBody {
     max-width: 1340px;
-    height: 10vh;
-    padding: 0 15px;
-    margin: 0 auto;
+    margin: 5vh auto;
+    display: flex;
+    flex-direction: column;
+}
+
+.category {
+    background-color: #F5F5F5;
+    border-radius: 5px;
+    overflow: hidden;
+    margin: 0 0 30px 0;
+}
+
+.category h2 {
+    margin: 0;
+    color: #FFFFFF;
+    background-color: #320A3D;
+    padding: 5px 15px;
+}
+
+.category ol {
+    list-style-type: none;
+    padding: 0 20px 0 20px;
+}
+
+.category ol li {
+    max-height: 100px;
     display: flex;
     justify-content: space-between;
 }
 
-#banner *{
-    height: 4vh;
-    margin: 3vh 0;
+.category ol li:not(:last-child) {
+    border-bottom: 1px solid black;
 }
 
-#banner h1{
-    font-size: 3vh;
+.categorySubDiv {
+    display: flex;
+    align-items: center;
 }
 
-#logInButton {
-    color: inherit;
-    background-color: #320A3D;
-    padding: 0 15px;
-    border: none;
+.chatIcon {
+    height: 30px;
+    width: 30px;
+}
+
+.subject {
+    margin: 0 0 0 2vw;
+}
+
+.subject h4 {
+    margin: 0;
+}
+
+.messageNumber {
+    margin: 0 2vw 0 0;
 }
