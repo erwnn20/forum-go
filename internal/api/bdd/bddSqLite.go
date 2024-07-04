@@ -455,6 +455,21 @@ func TestUserForCreate(db *sql.DB, name string, email string) bool {
 	return true
 }
 
+// UserExists with param pointer of dataBaseUser, a name and an email ,test if the username and email are unique and return true when account creation may be affected
+func UserExists(db *sql.DB, email string) bool {
+	query := `SELECT COUNT(*) FROM users WHERE name = $1 OR email = $2`
+	var count int
+	err := db.QueryRow(query, email).Scan(&count)
+	if err != nil {
+		log.Fatal(err)
+	}
+	fmt.Println(count)
+	if count != 0 {
+		return false
+	}
+	return true
+}
+
 // ConnectAccount with param pointer of dataBaseUser and struct User test if the email and passWord are the same to the User struct and return true when there is a good account
 func ConnectAccount(db *sql.DB, user User) (bool, error) {
 	query := `SELECT name FROM users WHERE email = $1 AND password = $2`
