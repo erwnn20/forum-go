@@ -28,7 +28,7 @@ func SignupHandler(w http.ResponseWriter, r *http.Request) {
 		newUser := bdd.User{
 			Name:              username,
 			Email:             email,
-			Password:          bdd.HidePassWord(password),
+			Password:          password,
 			DateCreateAccount: time.Now(),
 			ImagePp:           "null",
 			ConnexionDate:     time.Now(),
