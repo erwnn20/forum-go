@@ -6,7 +6,6 @@ import (
 	"forum/internal/utils"
 	"github.com/google/uuid"
 	"net/http"
-	"time"
 )
 
 func SigninHandler(w http.ResponseWriter, r *http.Request) {
@@ -23,15 +22,11 @@ func SigninHandler(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	newUser := bdd.User{
-		Name:              "melvin",
-		Email:             email,
-		Password:          password,
-		DateCreateAccount: time.Now(),
-		ImagePp:           "null",
-		Authority:         1,
-		ConnexionDate:     time.Now(),
+		Email:    email,
+		Password: password,
 	}
 
+	bdd.PrintTableUser(bdd.DB)
 	var ok, _ = bdd.ConnectAccount(bdd.DB, newUser)
 	if ok {
 		userInfos, _ := bdd.GetInfosUser(bdd.DB, email)
