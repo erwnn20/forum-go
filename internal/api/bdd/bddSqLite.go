@@ -18,6 +18,7 @@ type User struct {
 	PassWord          string
 	DateCreateAccount time.Time
 	ImagePp           string
+	Authority         int
 	ConnexionDate     time.Time
 }
 
@@ -106,6 +107,7 @@ func Test() {
 		PassWord:          HidePassWord("password123"),
 		DateCreateAccount: time.Now(),
 		ImagePp:           "profile.png",
+		Authority:         1,
 		ConnexionDate:     time.Now(),
 	}
 	newPost := Post{
@@ -113,7 +115,7 @@ func Test() {
 		Title:       "Qualification France",
 		TextContent: "test",
 		ImgContent:  "",
-		DatePost:    time.Now(), /*.Format("2006-01-02 15:04:05")*/
+		DatePost:    time.Now(),
 		IdUser:      1,
 		TopicId:     1,
 	}
@@ -124,7 +126,7 @@ func Test() {
 	}
 	newReaction := Reaction{
 		Id:              1,
-		LikeOrDislike:   0,
+		LikeOrDislike:   -1,
 		ReactionContent: "",
 		IdPost:          1,
 		IdUser:          1,
@@ -173,6 +175,30 @@ func Test() {
 
 	ConnectAccount(db, newUser)
 
+	likes := CountLike(db, newPost)
+	fmt.Printf("Post ID %d has %d likes.\n", postId, likes)
+
+	dislikes := CountDislike(db, newPost)
+	fmt.Printf("Post ID %d has %d dislikes.\n", postId, dislikes)
+
+	posts, err := DisplayUserPost(db, newUser)
+	if err != nil {
+		log.Fatal(err)
+	}
+
+	for _, post := range posts {
+		fmt.Printf("Title: %s\nContent: %s\nImgContent: %s\nDate: %s\n\n", post.Title, post.TextContent, post.ImgContent, post.DatePost.Format("2006-01-02 15:04:05"))
+	}
+
+	email := "johndoe@example.com"
+
+	user, err := GetInfosUser(db, email)
+	if err != nil {
+		log.Fatal(err)
+	}
+
+	fmt.Printf("Name: %s\nEmail: %s\nProfile Picture: %s\nAuthority Level: %d\n", user.Name, user.Email, user.ImagePp, user.Authority)
+
 	DisConnect(db)
 
 }
@@ -186,6 +212,7 @@ func CreateTableUser(db *sql.DB) {
 		passWord TEXT NOT NULL,
 		dateCreateAccount DATE NOT NULL,
 		imagePp TEXT,
+		authority INTEGER,
 		connexionDate DATE
 	);`
 	_, err := db.Exec(query)
@@ -260,6 +287,7 @@ func DeleteTableCommentaries(db *sql.DB) {
 
 // CreateTableReactions with param pointer of dataBaseUser create commentaries in dataBase reactions Table
 func CreateTableReactions(db *sql.DB) {
+	//likeOrDislike = 0 n reactions, dislike = -1, like = 1
 	query := `CREATE TABLE IF NOT EXISTS reactions(
     id INTEGER PRIMARY KEY AUTOINCREMENT,
     likeOrDislike INTEGER DEFAULT 0,
@@ -309,10 +337,10 @@ func DeleteTableTopics(db *sql.DB) {
 
 // InsertUser with param pointer of dataBaseUser and struct User
 func InsertUser(db *sql.DB, user User) int {
-	query := `INSERT INTO users (name, email, passWord, dateCreateAccount, imagePp, connexionDate) 
-				VALUES (?, ?, ?, ?, ?, ?) RETURNING id`
+	query := `INSERT INTO users (name, email, passWord, dateCreateAccount, imagePp, authority, connexionDate) 
+				VALUES (?, ?, ?, ?, ?, ?, ?) RETURNING id`
 	var pk int
-	err := db.QueryRow(query, user.Name, user.Email, user.PassWord, user.DateCreateAccount, user.ImagePp, user.ConnexionDate).Scan(&pk)
+	err := db.QueryRow(query, user.Name, user.Email, user.PassWord, user.DateCreateAccount, user.ImagePp, user.Authority, user.ConnexionDate).Scan(&pk)
 	if err != nil {
 		if errors.Is(err, sql.ErrNoRows) {
 			log.Fatal("No rows found with ID ", pk)
@@ -382,7 +410,7 @@ func InsertCommentary(db *sql.DB, commentary Commentary) int {
 	return pk
 }
 
-// SetConnexionDateUser change connection time of one user in users tables
+// SetConnexionDateUser with param pointer of dataBaseUser and struct User change connection time of one user in users tables
 func SetConnexionDateUser(db *sql.DB, user User) string {
 	query := `UPDATE users
 	SET connexionDate = ?
@@ -395,7 +423,7 @@ func SetConnexionDateUser(db *sql.DB, user User) string {
 	return newConnexionDate
 }
 
-// TestUserForCreate test if the username and email are unique and return true when account creation may be affected
+// TestUserForCreate with param pointer of dataBaseUser, a name and an email ,test if the username and email are unique and return true when account creation may be affected
 func TestUserForCreate(db *sql.DB, name string, email string) bool {
 	query := `SELECT COUNT(*) FROM users WHERE name = $1 OR email = $2`
 	var count int
@@ -410,9 +438,9 @@ func TestUserForCreate(db *sql.DB, name string, email string) bool {
 	return true
 }
 
-// ConnectAccount test if the email and passWord are the same to the User struct and return true when there is a good account
+// ConnectAccount with param pointer of dataBaseUser and struct User test if the email and passWord are the same to the User struct and return true when there is a good account
 func ConnectAccount(db *sql.DB, user User) bool {
-	query := `SELECT name FROM users WHERE email = $1 OR passWord = $2`
+	query := `SELECT name FROM users WHERE email = $1 AND passWord = $2`
 	var nameIfAccountGood string
 	err := db.QueryRow(query, user.Email, user.PassWord).Scan(&nameIfAccountGood)
 	if err != nil {
@@ -426,58 +454,74 @@ func ConnectAccount(db *sql.DB, user User) bool {
 
 }
 
-/*
--- Création de la table users si elle n'existe pas
-query := `CREATE TABLE IF NOT EXISTS users (
-		id INTEGER PRIMARY KEY AUTOINCREMENT,
-		name TEXT NOT NULL UNIQUE,
-		email TEXT NOT NULL UNIQUE,
-		passWord TEXT NOT NULL,
-		dateCreateAccount DATE NOT NULL,
-		imagePp TEXT,
-		connexionDate DATE
-	);`
+// CountLike with param pointer of dataBaseUser and struct Post return the number of like of post given
+func CountLike(db *sql.DB, post Post) int {
+	query := `SELECT COUNT(*) FROM reactions WHERE likeOrDislike = 1 AND idPost = ?`
+	var likeCount int
+	err := db.QueryRow(query, post.Id).Scan(&likeCount)
+	if err != nil {
+		log.Fatal(err)
+	}
+	return likeCount
+}
 
--- Création de la table posts si elle n'existe pas
-query := `CREATE TABLE IF NOT EXISTS posts(
-    id INTEGER PRIMARY KEY AUTOINCREMENT,
-    title TEXT NOT NULL,
-	topicId TEXT NOT NULL,
-	textContent TEXT,
-	imgPost TEXT,
-  	datePost DATE NOT NULL,
-  	idUser INTEGER NOT NULL,
-  	FOREIGN KEY (idUser) REFERENCES users(iD)
-	);`
+// CountDislike with param pointer of dataBaseUser and struct Post return the number of dislike of post given
+func CountDislike(db *sql.DB, post Post) int {
+	query := `SELECT COUNT(*) FROM reactions WHERE likeOrDislike = -1 AND idPost = ?`
+	var disLikeCount int
+	err := db.QueryRow(query, post.Id).Scan(&disLikeCount)
+	if err != nil {
+		log.Fatal(err)
+	}
+	return disLikeCount
+}
 
--- Création de la table commentaries si elle n'existe pas
-query := `CREATE TABLE IF NOT EXISTS commentaries(
-    id INTEGER PRIMARY KEY AUTOINCREMENT,
-    idUser INTEGER NOT NULL,
-    idPost INTEGER NOT NULL,
-    dateCommentary DATE NOT NULL,
-	imgContent TEXT,
-	textContent TEXT,
-    FOREIGN KEY (idUser) REFERENCES users(id),
-    FOREIGN KEY (idPost) REFERENCES posts(id)
-);`
+// DisplayUserPost with param pointer of dataBaseUser and struct User return []Post or an error
+func DisplayUserPost(db *sql.DB, user User) ([]Post, error) {
+	query := `SELECT title, textContent, imgContent, datePost FROM posts WHERE idUser = ?`
+	rows, err := db.Query(query, user.Id)
+	if err != nil {
+		return nil, err
+	}
 
--- Création de la table reactions si elle n'existe pas
-query := `CREATE TABLE IF NOT EXISTS reactions(
-    id INTEGER PRIMARY KEY AUTOINCREMENT,
-    idPost INTEGER NOT NULL,
-    idUser INTEGER NOT NULL,
-    likeOrDislike INTEGER DEFAULT 0,
-    reaction TEXT,
-    FOREIGN KEY (idPost) REFERENCES posts(id),
-    FOREIGN KEY (idUser) REFERENCES users(id)
-);`
+	var posts []Post
 
+	for rows.Next() {
+		var post Post
+		if err := rows.Scan(&post.Title, &post.TextContent, &post.ImgContent, &post.DatePost); err != nil {
+			return nil, err
+		}
+		posts = append(posts, post)
+	}
 
-*/
+	if err := rows.Err(); err != nil {
+		return nil, err
+	}
+
+	return posts, nil
+}
+
+// GetInfosUser with param pointer of dataBaseUser and email in string return *User or an error
+func GetInfosUser(db *sql.DB, email string) (*User, error) {
+	query := `SELECT name, email, imagePp, authority FROM users WHERE email = ?`
+	row := db.QueryRow(query, email)
+
+	var user User
+	err := row.Scan(&user.Name, &user.Email, &user.ImagePp, &user.Authority)
+	if err != nil {
+		if err == sql.ErrNoRows {
+			return nil, fmt.Errorf("no user with email %s found", email)
+		}
+		return nil, err
+	}
+
+	return &user, nil
+}
+
 //b2ffe8bfad82a21690198cf50c416dda0ef5015d51eed056e1ec80d297314bbf
 //docker exec -ti pg-container psql -U postgres
 //\c bdd
 // \dt
 
-//fonction set et update
+//fonction qui prends un email et renvoi name, mail, pp, niveau de permissions
+// faire fonction qui supp post, commentaire, like, dislike
