@@ -53,7 +53,7 @@ function setPosts(postList) {
             const message = document.createElement('p');
             message.classList.add('messageEnd')
             if (postData.TextContent)
-                message.innerHTML += postData.TextContent;
+                message.innerHTML += `<p>${postData.TextContent}<\p>`;
             if (postData.ImgContent)
                 message.innerHTML += `<img src="/static/img/${postData.ImgContent}" alt="post image">`;
             messageInfos.appendChild(message)
@@ -74,7 +74,7 @@ function setPosts(postList) {
             commentButtons.innerHTML += `<button class="new-comment-button" type="button" onclick="newComment(${index})">New Commentary</button>`;
             commentContainer.appendChild(commentButtons);
 
-           commentContainer.innerHTML += `<form class="new-comment-form hide" onsubmit="sendComment(${index})">
+            commentContainer.innerHTML += `<form class="new-comment-form hide" onsubmit="sendComment(${index})">
                                                 <div>
                                                     <input type="file" class="commentImage" onchange="imgCommentUpdate(${index})" accept="image/!*">
                                                     <img class="previewComment" src="" alt="Image Preview" style="display: none;">
