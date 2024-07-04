@@ -58,10 +58,10 @@ button:hover {
 }
 
 #newPostButton {
-    width: 15vw;
+    width: 300px;
     background-color: #d66723;
     color: #FFFFFF;
     border-radius: 5px;
     border: none;
-    font-size: 1vw;
+    font-size: 100%;
 }

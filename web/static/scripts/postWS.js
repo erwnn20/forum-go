@@ -76,19 +76,6 @@ function setPosts(postList) {
             commentButtons.innerHTML += `<button class="new-comment-button" type="button" onclick="newComment(${index})">New Commentary</button>`;
             commentContainer.appendChild(commentButtons);
 
-            commentContainer.innerHTML += `<form class="new-comment-form hide" onsubmit="sendComment(${index})">
-                                                <div>
-                                                    <input type="file" class="commentImage" onchange="imgCommentUpdate(${index})" accept="image/!*">
-                                                    <img class="previewComment" src="" alt="Image Preview" style="display: none;">
-                                                    <p class="errorComment error hide">Please select a valid image file.</p>
-                                                </div>
-                                                <input class="commentInput" type="text" />
-                                                <div class="double-buttons">
-                                                    <button type="submit">Send</button>
-                                                    <button type="button" onclick="resetNewComment(${index})">Cancel</button>
-                                                </div>
-                                            </form>`
-
             const commentContent = document.createElement('div');
             commentContent.classList.add('comment-content', 'hide');
             if (postData.Comments)
@@ -103,6 +90,20 @@ function setPosts(postList) {
                     commentContent.appendChild(comment);
                 });
             commentContainer.appendChild(commentContent);
+
+            commentContainer.innerHTML += `<form class="new-comment-form hide" onsubmit="sendComment(${index})">
+                                                <div>
+                                                    <input type="file" class="commentImage" onchange="imgCommentUpdate(${index})" accept="image/!*">
+                                                    <img class="previewComment" src="" alt="Image Preview" style="display: none;">
+                                                    <p class="errorComment error hide">Please select a valid image file.</p>
+                                                </div>
+                                                <input class="commentInput" type="text" />
+                                                <div class="double-buttons">
+                                                    <button type="submit">Send</button>
+                                                    <button type="button" onclick="resetNewComment(${index})">Cancel</button>
+                                                </div>
+                                            </form>`
+
             messageInfos.appendChild(commentContainer)
             post.appendChild(messageInfos);
 
