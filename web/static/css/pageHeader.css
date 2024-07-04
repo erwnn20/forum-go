@@ -22,13 +22,19 @@ button:hover {
     justify-content: space-between;
 }
 
-#banner * {
+#banner h1 {
+    height: 4vh;
+    margin: 3vh 0;
+    font-size: 3vh;
+}
+
+#banner div button {
     height: 4vh;
     margin: 3vh 0;
 }
 
-#banner h1 {
-    font-size: 3vh;
+#banner div span {
+    margin: 0 10px 0 0;
 }
 
 #logInButton {
