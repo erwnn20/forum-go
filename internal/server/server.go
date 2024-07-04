@@ -30,7 +30,7 @@ func StartServer() {
 	})
 	// for test
 	http.HandleFunc("/test", func(w http.ResponseWriter, r *http.Request) {
-		http.ServeFile(w, r, "web/test/index.html")
+		http.ServeFile(w, r, "web/templates/topic.html")
 	})
 
 	fmt.Println("Server started on port 8080 \nhttp://localhost:8080")

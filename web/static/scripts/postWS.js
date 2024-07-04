@@ -1,4 +1,4 @@
-const output = document.getElementById("output");
+const output = document.getElementById("commentSection");
 const socketTopic = new WebSocket("ws://localhost:8080/echo/topic");
 let imgTopic64 = '';
 
@@ -27,8 +27,8 @@ function setPosts(postList) {
                       transform=" matrix(1 0 0 1 0 0) " stroke-linecap="round"/>
             </g>
         </svg>`
-    const postRating = `<div class="commentRating">
-            <p class="commentScore">rating</p>
+    const postRating = `<div class="postRating">
+            <p class="postScore">rating</p>
             <button class="like" type="button">👍</button>
             <button class="dislike" type="button">👎</button>
         </div>`
@@ -36,7 +36,7 @@ function setPosts(postList) {
     if (postList != null)
         postList.forEach((postData, index) => {
             const post = document.createElement("div");
-            post.classList.add('commentSection');
+            post.classList.add('post');
             post.setAttribute('data-ID', `${postData.ID}`)
 
             const userInfos = document.createElement("div");
@@ -49,11 +49,16 @@ function setPosts(postList) {
             const messageInfos = document.createElement("div");
             messageInfos.classList.add("message");
             const date = new Date(postData.Date);
-            messageInfos.innerHTML += `<div class="postTitle"><h4>${postData.Title}</h4><pre>posted on ${date}</pre></div>`;
+            messageInfos.innerHTML += `<div class="postTitle"><h4>${postData.Title}</h4><p>posted on ${date}</p></div>`;
+            const message = document.createElement('p');
+            message.classList.add('messageEnd')
             if (postData.TextContent)
-                messageInfos.innerHTML += `<p class="messageEnd">${postData.TextContent}</p>`;
+                message.innerHTML += postData.TextContent;
             if (postData.ImgContent)
-                messageInfos.innerHTML += `<img src="/static/img/${postData.ImgContent}" alt="post image">`;
+                message.innerHTML += `<img src="/static/img/${postData.ImgContent}" alt="post image">`;
+            messageInfos.appendChild(message)
+
+            messageInfos.innerHTML += postRating;
 
             const commentContainer = document.createElement("div");
             commentContainer.classList.add('comment-container');

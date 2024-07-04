@@ -2,7 +2,8 @@ const socketComment = new WebSocket("ws://localhost:8080/echo/commentary");
 let imgComment64 = '';
 
 function sendComment(index) {
-    const postID = parseInt(document.querySelectorAll('.commentSection')[index].getAttribute('data-ID'))
+    console.log('test')
+    const postID = parseInt(document.querySelectorAll('.post')[index].getAttribute('data-ID'))
     const textInput = document.querySelectorAll('.commentInput')[index]
 
     socketComment.send(JSON.stringify({

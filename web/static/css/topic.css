@@ -6,7 +6,7 @@ html {
     height: 100%;
 }
 
-.comment, #messageCreation{
+.post, #messageCreation{
     display: flex;
     padding: 5px 15px;
     margin: 30px 0 0 0;
@@ -40,12 +40,12 @@ html {
     max-width: 100%;
 }
 
-.commentRating {
+.postRating {
     position: absolute;
     bottom: 0;
 }
 
-.commentScore {
+.postScore {
     display: inline-block;
 }
 
