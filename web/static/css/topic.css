@@ -1,4 +1,12 @@
-.comment {
+html {
+    scroll-behavior: smooth;
+}
+
+#newPostButton {
+    height: 100%;
+}
+
+.comment, #messageCreation{
     display: flex;
     padding: 5px 15px;
     margin: 30px 0 0 0;
@@ -21,6 +29,7 @@
 
 .message {
     position: relative;
+    width: 100%;
 }
 
 .messageEnd {
@@ -39,3 +48,21 @@
 .commentScore {
     display: inline-block;
 }
+
+#messageCreation .userIcon {
+    margin: 20px 45px 0 30px;
+    align-self: start;
+}
+
+#newMessageInput {
+    width: 100%;
+}
+
+#newMessageInput textarea {
+    width: 100%;
+    min-height: 20vh;
+    resize: none;
+    margin: 20px 0 20px 0;
+}
+
+#postMessage
