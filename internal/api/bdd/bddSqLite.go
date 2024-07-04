@@ -15,7 +15,7 @@ type User struct {
 	Id                int
 	Name              string
 	Email             string
-	PassWord          string
+	Password          string
 	DateCreateAccount time.Time
 	ImagePp           string
 	Authority         int
@@ -56,15 +56,15 @@ type Commentary struct {
 }
 
 var FilePath, _ = filepath.Abs("")
-var BddId *sql.DB
+var DB *sql.DB
 
 func InitBdd() {
-	BddId = Connect()
+	DB = Connect()
 }
 
 // HidePassWord crypt the passWord
-func HidePassWord(passWord string) string {
-	passWordInByte := []byte(passWord)
+func HidePassWord(password string) string {
+	passWordInByte := []byte(password)
 
 	hashedPassword, err := bcrypt.GenerateFromPassword(passWordInByte, bcrypt.DefaultCost)
 	if err != nil {
@@ -104,102 +104,119 @@ func Test() {
 		Id:                1,
 		Name:              "John Doe",
 		Email:             "johndoe@example.com",
-		PassWord:          HidePassWord("password123"),
+		Password:          HidePassWord("password123"),
 		DateCreateAccount: time.Now(),
 		ImagePp:           "profile.png",
 		Authority:         1,
 		ConnexionDate:     time.Now(),
 	}
-	newPost := Post{
-		Id:          1,
-		Title:       "Qualification France",
-		TextContent: "test",
-		ImgContent:  "",
-		DatePost:    time.Now(),
-		IdUser:      1,
-		TopicId:     1,
-	}
-	newTopic := Topic{
-		Id:      1,
-		Title:   "FOOT",
-		TopicId: 1,
-	}
-	newReaction := Reaction{
-		Id:              1,
-		LikeOrDislike:   -1,
-		ReactionContent: "",
-		IdPost:          1,
-		IdUser:          1,
-	}
-	newCommentary := Commentary{
-		Id:                1,
-		DateCommentary:    time.Now(),
-		ImgContent:        "",
-		CommentaryContent: "trop bien",
-		IdUser:            1,
-		idPost:            1,
-	}
+	/*
+		newPost := Post{
+			Id:          1,
+			Title:       "Qualification France",
+			TextContent: "test",
+			ImgContent:  "",
+			DatePost:    time.Now(),
+			IdUser:      1,
+			TopicId:     1,
+		}
+		newTopic := Topic{
+			Id:      1,
+			Title:   "FOOT",
+			TopicId: 1,
+		}
+		newReaction := Reaction{
+			Id:              1,
+			LikeOrDislike:   -1,
+			ReactionContent: "",
+			IdPost:          1,
+			IdUser:          1,
+		}
+		newCommentary := Commentary{
+			Id:                1,
+			DateCommentary:    time.Now(),
+			ImgContent:        "",
+			CommentaryContent: "trop bien",
+			IdUser:            1,
+			idPost:            1,
+		}
 
-	db := Connect()
-	DeleteTableTopics(db)
-	DeleteTableReactions(db)
-	DeleteTableCommentaries(db)
-	DeleteTablePosts(db)
-	DeleteTableUsers(db)
+	*/
 
-	CreateTableUser(db)
-	CreateTablePosts(db)
-	CreateTableCommentaries(db)
-	CreateTableReactions(db)
-	CreateTableTopics(db)
+	DB = Connect()
+	DeleteTableTopics(DB)
+	DeleteTableReactions(DB)
+	DeleteTableCommentaries(DB)
+	DeleteTablePosts(DB)
+	DeleteTableUsers(DB)
 
-	userID := InsertUser(db, newUser)
+	CreateTableUser(DB)
+	CreateTablePosts(DB)
+	CreateTableCommentaries(DB)
+	CreateTableReactions(DB)
+	CreateTableTopics(DB)
+
+	userID := InsertUser(DB, newUser)
 	fmt.Printf("New user ID: %d\n", userID)
+	/*
+		postId := InsertPost(db, newPost)
+		fmt.Printf("New Post ID: %d\n", postId)
 
-	postId := InsertPost(db, newPost)
-	fmt.Printf("New Post ID: %d\n", postId)
+		topicId := InsertTopic(db, newTopic)
+		fmt.Printf("New topic ID: %d\n", topicId)
 
-	topicId := InsertTopic(db, newTopic)
-	fmt.Printf("New topic ID: %d\n", topicId)
+		reactionId := InsertReaction(db, newReaction)
+		fmt.Printf("New reaction ID: %d\n", reactionId)
 
-	reactionId := InsertReaction(db, newReaction)
-	fmt.Printf("New reaction ID: %d\n", reactionId)
+		commentaryId := InsertCommentary(db, newCommentary)
+		fmt.Printf("New commentary ID: %d\n", commentaryId)
 
-	commentaryId := InsertCommentary(db, newCommentary)
-	fmt.Printf("New commentary ID: %d\n", commentaryId)
+		connexion := SetConnexionDateUser(db, newUser)
+		fmt.Printf("New connexion: %s\n", connexion)
 
-	connexion := SetConnexionDateUser(db, newUser)
-	fmt.Printf("New connexion: %s\n", connexion)
+	*/
 
-	TestUserForCreate(db, "John Doe", "johndoe@example.com")
+	fmt.Println(TestUserForCreate(DB, "John Doe", "johndoe@example.com"))
 
-	ConnectAccount(db, newUser)
-
-	likes := CountLike(db, newPost)
-	fmt.Printf("Post ID %d has %d likes.\n", postId, likes)
-
-	dislikes := CountDislike(db, newPost)
-	fmt.Printf("Post ID %d has %d dislikes.\n", postId, dislikes)
-
-	posts, err := DisplayUserPost(db, newUser)
+	isConnected, err := ConnectAccount(DB, newUser)
 	if err != nil {
 		log.Fatal(err)
 	}
-
-	for _, post := range posts {
-		fmt.Printf("Title: %s\nContent: %s\nImgContent: %s\nDate: %s\n\n", post.Title, post.TextContent, post.ImgContent, post.DatePost.Format("2006-01-02 15:04:05"))
+	if isConnected {
+		fmt.Println("Connexion réussie")
+	} else {
+		fmt.Println("Échec de la connexion")
 	}
+	fmt.Println(newUser.Password)
+	/*
+		likes := CountLike(db, newPost)
+		fmt.Printf("Post ID %d has %d likes.\n", postId, likes)
 
-	email := "johndoe@example.com"
+		dislikes := CountDislike(db, newPost)
+		fmt.Printf("Post ID %d has %d dislikes.\n", postId, dislikes)
 
-	user, err := GetInfosUser(db, email)
-	if err != nil {
-		log.Fatal(err)
-	}
 
-	fmt.Printf("Name: %s\nEmail: %s\nProfile Picture: %s\nAuthority Level: %d\n", user.Name, user.Email, user.ImagePp, user.Authority)
+		posts, err := DisplayUserPost(db, newUser)
+		if err != nil {
+			log.Fatal(err)
+		}
 
-	DisConnect(db)
+		for _, post := range posts {
+			fmt.Printf("Title: %s\nContent: %s\nImgContent: %s\nDate: %s\n\n", post.Title, post.TextContent, post.ImgContent, post.DatePost.Format("2006-01-02 15:04:05"))
+		}
+
+		email := "johndoe@example.com"
+
+		user, err := GetInfosUser(db, email)
+		if err != nil {
+			log.Fatal(err)
+		}
+
+		fmt.Printf("Name: %s\nEmail: %s\nProfile Picture: %s\nAuthority Level: %d\n", user.Name, user.Email, user.ImagePp, user.Authority)
+
+	*/
+
+	DisConnect(DB)
 
 }
 
@@ -209,7 +226,7 @@ func CreateTableUser(db *sql.DB) {
 		id INTEGER PRIMARY KEY AUTOINCREMENT,
 		name TEXT NOT NULL UNIQUE,
 		email TEXT NOT NULL UNIQUE,
-		passWord TEXT NOT NULL,
+		password TEXT NOT NULL,
 		dateCreateAccount DATE NOT NULL,
 		imagePp TEXT,
 		authority INTEGER,
@@ -337,10 +354,10 @@ func DeleteTableTopics(db *sql.DB) {
 
 // InsertUser with param pointer of dataBaseUser and struct User
 func InsertUser(db *sql.DB, user User) int {
-	query := `INSERT INTO users (name, email, passWord, dateCreateAccount, imagePp, authority, connexionDate) 
+	query := `INSERT INTO users (name, email, password, dateCreateAccount, imagePp, authority, connexionDate) 
 				VALUES (?, ?, ?, ?, ?, ?, ?) RETURNING id`
 	var pk int
-	err := db.QueryRow(query, user.Name, user.Email, user.PassWord, user.DateCreateAccount, user.ImagePp, user.Authority, user.ConnexionDate).Scan(&pk)
+	err := db.QueryRow(query, user.Name, user.Email, user.Password, user.DateCreateAccount, user.ImagePp, user.Authority, user.ConnexionDate).Scan(&pk)
 	if err != nil {
 		if errors.Is(err, sql.ErrNoRows) {
 			log.Fatal("No rows found with ID ", pk)
@@ -439,19 +456,18 @@ func TestUserForCreate(db *sql.DB, name string, email string) bool {
 }
 
 // ConnectAccount with param pointer of dataBaseUser and struct User test if the email and passWord are the same to the User struct and return true when there is a good account
-func ConnectAccount(db *sql.DB, user User) bool {
-	query := `SELECT name FROM users WHERE email = $1 AND passWord = $2`
+func ConnectAccount(db *sql.DB, user User) (bool, error) {
+	query := `SELECT name FROM users WHERE email = $1 AND password = $2`
 	var nameIfAccountGood string
-	err := db.QueryRow(query, user.Email, user.PassWord).Scan(&nameIfAccountGood)
+	err := db.QueryRow(query, user.Email, user.Password).Scan(&nameIfAccountGood)
 	if err != nil {
-		log.Fatal(err)
+		if err == sql.ErrNoRows {
+			return false, nil
+		}
+		return false, err
 	}
 	fmt.Println(nameIfAccountGood)
-	if len(nameIfAccountGood) != 0 {
-		return true
-	}
-	return false
-
+	return true, nil
 }
 
 // CountLike with param pointer of dataBaseUser and struct Post return the number of like of post given
@@ -503,11 +519,11 @@ func DisplayUserPost(db *sql.DB, user User) ([]Post, error) {
 
 // GetInfosUser with param pointer of dataBaseUser and email in string return *User or an error
 func GetInfosUser(db *sql.DB, email string) (*User, error) {
-	query := `SELECT name, email, imagePp, authority FROM users WHERE email = ?`
+	query := `SELECT id, name, email, imagePp, authority FROM users WHERE email = ?`
 	row := db.QueryRow(query, email)
 
 	var user User
-	err := row.Scan(&user.Name, &user.Email, &user.ImagePp, &user.Authority)
+	err := row.Scan(&user.Id, &user.Name, &user.Email, &user.ImagePp, &user.Authority)
 	if err != nil {
 		if err == sql.ErrNoRows {
 			return nil, fmt.Errorf("no user with email %s found", email)
@@ -523,5 +539,4 @@ func GetInfosUser(db *sql.DB, email string) (*User, error) {
 //\c bdd
 // \dt
 
-//fonction qui prends un email et renvoi name, mail, pp, niveau de permissions
 // faire fonction qui supp post, commentaire, like, dislike
