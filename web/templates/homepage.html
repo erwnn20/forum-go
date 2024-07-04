@@ -308,19 +308,19 @@
         </div>
         <div class="accountPopUp" id="accountPopUp">
             <div class="formContainer signUpContainer">
-                <form action="#">
+                <form action="/signup" method="POST">
                     <h1>Create Account</h1>
-                    <input type="text" placeholder="Name"/>
-                    <input type="email" placeholder="Email"/>
-                    <input type="password" placeholder="Password"/>
+                    <input type="text" name="username" placeholder="Name" />
+                    <input type="email" name="email" placeholder="Email" />
+                    <input type="password" name="password" placeholder="Password" />
                     <button>Sign Up</button>
                 </form>
             </div>
             <div class="formContainer signInContainer">
-                <form action="#">
+                <form action="/signin" method="POST">
                     <h1>Sign in</h1>
-                    <input type="email" placeholder="Email"/>
-                    <input type="password" placeholder="Password"/>
+                    <input type="email" name="email" placeholder="Email" />
+                    <input type="password" name="password" placeholder="Password" />
                     <button>Sign In</button>
                 </form>
             </div>
