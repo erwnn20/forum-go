@@ -1,6 +1,11 @@
 body {
     margin: 0;
-    font-family: 'Montserrat', sans-serif;
+}
+
+button:hover {
+    -moz-box-shadow: inset 0 0 100px 100px rgba(255, 255, 255, 0.2);
+    -webkit-box-shadow: inset 0 0 100px 100px rgba(255, 255, 255, 0.2);
+    box-shadow: inset 0 0 100px 100px rgba(255, 255, 255, 0.2);
 }
 
 #bannerContainer {
@@ -17,13 +22,19 @@ body {
     justify-content: space-between;
 }
 
-#banner * {
+#banner h1 {
+    height: 4vh;
+    margin: 3vh 0;
+    font-size: 3vh;
+}
+
+#banner div button {
     height: 4vh;
     margin: 3vh 0;
 }
 
-#banner h1 {
-    font-size: 3vh;
+#banner div span {
+    margin: 0 10px 0 0;
 }
 
 #logInButton {
@@ -31,4 +42,51 @@ body {
     background-color: #320A3D;
     padding: 0 15px;
     border: none;
+}
+
+#layoutBody {
+    max-width: 1340px;
+    margin: 5vh auto;
+    display: flex;
+    flex-direction: column;
+}
+
+#pageHeader {
+    display: flex;
+    justify-content: space-between;
+    padding: 0 10px 0 10px;
+}
+
+#newPostButton {
+    width: 300px;
+    background-color: #d66723;
+    color: #FFFFFF;
+    border-radius: 5px;
+    border: none;
+    font-size: 100%;
+}
+
+
+
+.button {
+    background-color: #323D3D;
+    color: white;
+    border: none;
+    padding: 5px 10px 5px 10px;
+    border-radius: 3px;
+}
+
+input[type="file"] {
+    display: none;
+}
+
+.customFileUpload {
+    background-color: #323D3D;
+    color: white;
+    border: none;
+    display: inline-block;
+    padding: 5px 10px 5px 10px;
+    border-radius: 3px;
+    cursor: pointer;
+    margin: 20px 0 0 0;
 }

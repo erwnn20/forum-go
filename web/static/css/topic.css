@@ -6,7 +6,7 @@ html {
     height: 100%;
 }
 
-.post, #messageCreation{
+.post, #messageCreation {
     display: flex;
     padding: 5px 15px;
     margin: 30px 0 0 0;
@@ -32,10 +32,6 @@ html {
     width: 100%;
 }
 
-.message img {
-    max-width: 100%;
-}
-
 .postScore {
     display: inline-block;
 }
@@ -56,6 +52,24 @@ html {
     margin: 20px 0 20px 0;
 }
 
-#newMessageInput img {
+#preview, .previewComment {
     max-width: 100%;
+    margin: 20px 0 0 0;
+}
+
+.commentInput {
+    margin: 20px 0 20px 0;
+}
+
+.comment-container {
+    margin: 0 0 15px 0;
+}
+
+.comment {
+    background: #F0F0F0;
+    padding: 5px 15px;
+}
+
+.comment:not(:last-child) .commentText{
+    border-bottom: solid black 1px;
 }
