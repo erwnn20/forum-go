@@ -4,42 +4,42 @@
 #closePopUpAccount {
     position: relative;
     left: 95vw;
-    top: 5vh;
+    top: 11vh;
     cursor: pointer;
 }
 
 #accountPopUp h1 {
 	font-weight: bold;
+	font-size: 5vh;
 	margin: 0;
 }
 
 #accountPopUp p {
-	font-size: 14px;
-	font-weight: 100;
+	font-size: 3vh;
 	line-height: 20px;
 	letter-spacing: 0.5px;
-	margin: 20px 0 30px;
+	margin: 5vh 0 5vh;
 }
 
 #accountPopUp span {
-	font-size: 12px;
+	font-size: 1.7vh;
 }
 
 #accountPopUp a {
 	color: #333;
-	font-size: 14px;
+	font-size: 3vh;
 	text-decoration: none;
-	margin: 15px 0;
+	margin: 1vw 0;
 }
 
 #accountPopUp button {
 	border-radius: 20px;
-	border: 1px solid #FF4B2B;
-	background-color: #FF4B2B;
+	border: 1px solid #320A3D;
+	background-color: #320A3D;
 	color: #FFFFFF;
-	font-size: 12px;
+	font-size: 1.7vh;
 	font-weight: bold;
-	padding: 12px 45px;
+	padding: 1.8vh 3vw;
 	letter-spacing: 1px;
 	text-transform: uppercase;
 	transition: transform 80ms ease-in;
@@ -72,9 +72,9 @@
 #accountPopUp input {
 	background-color: #eee;
 	border: none;
-	padding: 12px 15px;
+	padding: 1.5vh 1.2vw;
 	margin: 8px 0;
-	width: 100%;
+	width: 18vw;
 }
 
 .accountPopUp {
@@ -84,11 +84,12 @@
 			0 10px 10px rgba(0,0,0,0.22);
 	position: relative;
 	overflow: hidden;
-	width: 768px;
-	max-width: 100%;
-	min-height: 480px;
+	width: 50vw;
+	height: 60vh;
     left: 28vw;
-    top: 18vh;
+    /*top: 18vh;*/
+	margin-top: 18vh;
+	margin-bottom: 18vh;
 }
 
 .accountPopUp * {
@@ -98,7 +99,8 @@
 #accountWindow {
     display: none;
 	position: fixed;
-	top: 3vh;
+	top: -7vh;
+	left: -3vw;
 	z-index: 1000;
 }
 
@@ -134,7 +136,7 @@
 }
 
 .social-container {
-	margin: 20px 0;
+	margin: 2vh 0;
 }
 
 .social-container a {
@@ -143,9 +145,9 @@
 	display: inline-flex;
 	justify-content: center;
 	align-items: center;
-	margin: 0 5px;
-	height: 40px;
-	width: 40px;
+	margin: 0 5v;
+	height: 7vh;
+	width: 7vh;
 }
 
 @keyframes show {
@@ -176,9 +178,9 @@
 }
 
 .overlay {
-	background: #FF416C;
-	background: -webkit-linear-gradient(to right, #FF4B2B, #FF416C);
-	background: linear-gradient(to right, #FF4B2B, #FF416C);
+	background: #572465;
+	background: -webkit-linear-gradient(to right, #320A3D, #572465);
+	background: linear-gradient(to right, #320A3D, #572465);
 	background-repeat: no-repeat;
 	background-size: cover;
 	background-position: 0 0;
