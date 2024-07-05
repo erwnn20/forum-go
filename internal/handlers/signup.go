@@ -30,7 +30,7 @@ func SignupHandler(w http.ResponseWriter, r *http.Request) {
 			Email:             email,
 			Password:          password,
 			DateCreateAccount: time.Now(),
-			ImagePp:           "null",
+			ImagePp:           utils.GetRandomProfilePicture(),
 			ConnexionDate:     time.Now(),
 		}
 
