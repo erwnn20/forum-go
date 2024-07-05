@@ -2,6 +2,7 @@ package utils
 
 import (
 	"github.com/gorilla/sessions"
+	"net/http"
 )
 
 // Variable that stores sessions
@@ -20,4 +21,39 @@ func InitializeSessionStore() {
 // GetStore returns the CookieStore instance
 func GetStore() *sessions.CookieStore {
 	return store
+}
+
+func GetSessionAuthenticated(r *http.Request) interface{} {
+	session, _ := store.Get(r, "cookie-name")
+	return session.Values["authenticated"]
+}
+
+func GetSessionUserId(r *http.Request) interface{} {
+	session, _ := store.Get(r, "cookie-name")
+	return session.Values["userId"]
+}
+
+func GetSessionUserUUID(r *http.Request) interface{} {
+	session, _ := store.Get(r, "cookie-name")
+	return session.Values["userUUID"]
+}
+
+func GetSessionUsername(r *http.Request) interface{} {
+	session, _ := store.Get(r, "cookie-name")
+	return session.Values["username"]
+}
+
+func GetSessionEmail(r *http.Request) interface{} {
+	session, _ := store.Get(r, "cookie-name")
+	return session.Values["email"]
+}
+
+func GetSessionProfilePicture(r *http.Request) interface{} {
+	session, _ := store.Get(r, "cookie-name")
+	return session.Values["profilePicture"]
+}
+
+func GetSessionAuthority(r *http.Request) interface{} {
+	session, _ := store.Get(r, "cookie-name")
+	return session.Values["authority"]
 }
