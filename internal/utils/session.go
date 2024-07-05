@@ -23,37 +23,37 @@ func GetStore() *sessions.CookieStore {
 	return store
 }
 
-func GetSessionAuthenticated(r *http.Request) interface{} {
+func GetSessionAuthenticated(r *http.Request) bool {
 	session, _ := store.Get(r, "cookie-name")
-	return session.Values["authenticated"]
+	return session.Values["authenticated"].(bool)
 }
 
-func GetSessionUserId(r *http.Request) interface{} {
+func GetSessionUserId(r *http.Request) int {
 	session, _ := store.Get(r, "cookie-name")
-	return session.Values["userId"]
+	return session.Values["userId"].(int)
 }
 
-func GetSessionUserUUID(r *http.Request) interface{} {
+func GetSessionUserUUID(r *http.Request) string {
 	session, _ := store.Get(r, "cookie-name")
-	return session.Values["userUUID"]
+	return session.Values["userUUID"].(string)
 }
 
-func GetSessionUsername(r *http.Request) interface{} {
+func GetSessionUsername(r *http.Request) string {
 	session, _ := store.Get(r, "cookie-name")
-	return session.Values["username"]
+	return session.Values["username"].(string)
 }
 
-func GetSessionEmail(r *http.Request) interface{} {
+func GetSessionEmail(r *http.Request) string {
 	session, _ := store.Get(r, "cookie-name")
-	return session.Values["email"]
+	return session.Values["email"].(string)
 }
 
-func GetSessionProfilePicture(r *http.Request) interface{} {
+func GetSessionProfilePicture(r *http.Request) string {
 	session, _ := store.Get(r, "cookie-name")
-	return session.Values["profilePicture"]
+	return session.Values["profilePicture"].(string)
 }
 
-func GetSessionAuthority(r *http.Request) interface{} {
+func GetSessionAuthority(r *http.Request) int {
 	session, _ := store.Get(r, "cookie-name")
-	return session.Values["authority"]
+	return session.Values["authority"].(int)
 }
