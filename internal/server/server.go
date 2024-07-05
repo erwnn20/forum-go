@@ -61,6 +61,7 @@ func StartServer() {
 	http.HandleFunc("/", handlers.HomePageHandler)
 	http.HandleFunc("/signup", handlers.SignupHandler)
 	http.HandleFunc("/signin", handlers.SigninHandler)
+	http.HandleFunc("/logout", handlers.LogoutHandler)
 
 	http.HandleFunc("/auth/oauth", app.OAuthHandler)
 	http.HandleFunc("/auth/callback", app.OAuthCallbackHandler)

@@ -36,5 +36,8 @@ SIGNINBUTTON.addEventListener('click', () => {
 });
 
 CLOSEPOPUPACCOUNT.addEventListener('click', () => {
-    ACCOUNTWINDOW.style.display = "none";
+    BANNERCONTAINER.classList.remove("blur");
+    LAYOUTBODY.classList.remove("blur");
+    document.body.classList.remove("noScroll");
+    ACCOUNTWINDOW.style.display = 'none';
 });
