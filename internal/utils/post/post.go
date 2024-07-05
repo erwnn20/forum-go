@@ -2,30 +2,64 @@ package post
 
 import (
 	"encoding/base64"
+	"encoding/json"
 	"fmt"
+	"forum/internal/utils"
+	"github.com/gorilla/websocket"
+	"net/http"
 	"os"
 	"time"
 )
 
-var postList []*Post
 var root, _ = os.Getwd()
 var imgRoot = root + "\\web\\static\\img\\"
 
 type Post struct {
-	ID          int
+	Id          int
 	Title       string
 	TextContent string
 	ImgContent  string
 	DatePost    time.Time
 
-	TopicID int
-	UserID  int
+	IdUser  int
+	TopicId int
 }
 
-func NewPost(title string, textContent string, imgBase64 string, datePost time.Time, topicID int, userID int) *Post {
-	var ID = len(postList)
-	var newPost = &Post{ID: ID, Title: title, TextContent: textContent, ImgContent: imgSavePost(ID, imgBase64), DatePost: datePost, TopicID: topicID, UserID: userID}
-	postList = append(postList, newPost)
+func (post *Post) toFront(da DataAccess) (output FrontPost) {
+	output.ID = post.Id
+	output.Title = post.Title
+	output.TextContent = post.TextContent
+	output.ImgContent = post.ImgContent
+	output.Date = post.DatePost
+	output.User = da.GetUser(post.IdUser)
+	output.Comments = post.getComments(da)
+	return
+}
+
+func (post *Post) getComments(da DataAccess) (output []FrontCommentary) {
+	for _, commentId := range da.ListIdCommentary() {
+		comment := da.GetCommentary(commentId)
+		if comment.IdPost == post.Id {
+			output = append(output, comment.toFront(da))
+		}
+	}
+	return
+}
+
+type FrontPost struct {
+	ID          int
+	Title       string
+	TextContent string
+	ImgContent  string
+	Date        time.Time
+	User        User
+	Comments    []FrontCommentary
+}
+
+func NewPost(da DataAccess, title string, textContent string, imgBase64 string, datePost time.Time, topicID int, userID int) *Post {
+	var ID = len(da.ListIdPost())
+	var newPost = &Post{Id: ID, Title: title, TextContent: textContent, ImgContent: imgSavePost(ID, imgBase64), DatePost: datePost, TopicId: topicID, IdUser: userID}
+	da.InsertPost(*newPost)
 	return newPost
 }
 
@@ -47,41 +81,49 @@ func imgSavePost(postID int, imgData64 string) (imgPath string) {
 	return
 }
 
-func (post *Post) toFront() (output FrontPost) {
-	output.ID = post.ID
-	output.Title = post.Title
-	output.TextContent = post.TextContent
-	output.ImgContent = post.ImgContent
-	output.Date = post.DatePost
-	output.User = *getUserById(post.UserID)
-	output.Comments = post.getComments()
-	return
+// WS
+
+type WsPostMessage struct {
+	TopicID     int    `json:"topicID"`
+	UserID      int    `json:"userID"`
+	Title       string `json:"title"`
+	TextContent string `json:"textContent"`
+	ImgData     string `json:"imgData"`
 }
 
-func (post *Post) getComments() (output []FrontCommentary) {
-	for _, comment := range commentaryList {
-		if comment.PostID == post.ID {
-			output = append(output, comment.toFront())
+func HandlePostWS(w http.ResponseWriter, r *http.Request, da DataAccess) {
+	var upgrader = websocket.Upgrader{
+		ReadBufferSize:  1024,
+		WriteBufferSize: 1024,
+	}
+	conn, _ := upgrader.Upgrade(w, r, nil)
+
+	var msgOutput = new(WsPostMessage)
+
+	for {
+		msgType, msg, errMsg := conn.ReadMessage()
+		if errMsg != nil {
+			return
+		}
+
+		if string(msg) != "get" {
+			err := json.Unmarshal(msg, msgOutput)
+			if err != nil {
+				fmt.Println(err)
+			}
+		}
+
+		if msgOutput.Title != "" {
+			session, _ := utils.GetStore().Get(r, "cookie-name")
+			msgOutput.UserID = session.Values["userId"].(int)
+			getTopicById(msgOutput.TopicID, da).newPost(da, msgOutput)
+		}
+
+		// send postList from topic back to browser
+		data, _ := json.Marshal(getTopicById(msgOutput.TopicID, da).GetPosts(da))
+		if err := conn.WriteMessage(msgType, data); err != nil {
+			fmt.Printf("err socket : %s", err)
+			return
 		}
 	}
-	return
-}
-
-func getPostById(ID int) *Post {
-	for _, post := range postList {
-		if post.ID == ID {
-			return post
-		}
-	}
-	return nil
-}
-
-type FrontPost struct {
-	ID          int
-	Title       string
-	TextContent string
-	ImgContent  string
-	Date        time.Time
-	User        User
-	Comments    []FrontCommentary
 }

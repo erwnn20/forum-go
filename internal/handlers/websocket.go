@@ -1,18 +1,22 @@
 package handlers
 
 import (
+	"forum/internal/api/bdd"
 	"forum/internal/utils/post"
 	"net/http"
 	"strings"
 )
 
 func HandleWS(w http.ResponseWriter, r *http.Request) {
+	da := bdd.DataAccess{}
+
 	switch strings.TrimPrefix(r.URL.Path, "/echo") {
-	case "/topic":
-		post.HandleTopicWS(w, r)
+	case "/post":
+		post.HandlePostWS(w, r, da)
+
 		break
 	case "/commentary":
-		post.HandleCommentaryWS(w, r)
+		post.HandleCommentaryWS(w, r, da)
 		break
 	default:
 		http.NotFound(w, r)

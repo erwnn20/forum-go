@@ -1,5 +1,5 @@
 const output = document.getElementById("commentSection");
-const socketTopic = new WebSocket("ws://localhost:8080/echo/topic");
+const socketTopic = new WebSocket("ws://localhost:8080/echo/post");
 let imgTopic64 = '';
 
 socketTopic.onopen = function () {
@@ -118,7 +118,6 @@ function sendPost() {
 
     socketTopic.send(JSON.stringify({
         topicUD: 0,
-        userID: 1,
         title: titleInput.value,
         textContent: textInput.value,
         imgData: imgTopic64,
