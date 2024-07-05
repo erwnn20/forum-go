@@ -13,6 +13,7 @@ import (
 	"log"
 	"net/http"
 	"os"
+	"strings"
 )
 
 func StartServer() {
@@ -67,8 +68,20 @@ func StartServer() {
 	http.HandleFunc("/auth/github/login", app.GithubLoginHandler)
 	http.HandleFunc("/auth/github/callback", app.GithubCallbackHandler)
 
-	fmt.Println("Server started on port 8000\nhttp://localhost:8000")
-	err := http.ListenAndServe(":8000", nil)
+	http.HandleFunc("/echo/", func(w http.ResponseWriter, r *http.Request) {
+		if strings.HasPrefix(r.URL.Path, "/echo/") {
+			handlers.HandleWS(w, r)
+		} else {
+			http.NotFound(w, r)
+		}
+	})
+	// for test
+	http.HandleFunc("/test", func(w http.ResponseWriter, r *http.Request) {
+		http.ServeFile(w, r, "web/templates/topic.html")
+	})
+
+	fmt.Println("Server started on port 8080 \nhttp://localhost:8080")
+	err := http.ListenAndServe(":8080", nil)
 	if err != nil {
 		return
 	}

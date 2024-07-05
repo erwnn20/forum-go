@@ -26,7 +26,6 @@ func SigninHandler(w http.ResponseWriter, r *http.Request) {
 		Password: password,
 	}
 
-	bdd.PrintTableUser(bdd.DB)
 	var ok, _ = bdd.ConnectAccount(bdd.DB, newUser)
 	if ok {
 		userInfos, _ := bdd.GetInfosUser(bdd.DB, email)
