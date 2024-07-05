@@ -3,7 +3,6 @@ package auth
 import (
 	"context"
 	"encoding/json"
-	"fmt"
 	"forum/internal/api/bdd"
 	"forum/internal/utils"
 	"github.com/google/uuid"
@@ -76,10 +75,11 @@ func (a *App) GithubCallbackHandler(w http.ResponseWriter, r *http.Request) {
 	}
 
 	userInfo["email"] = primaryEmail
-	fmt.Fprintf(w, "User Info: %v", userInfo)
 
-	if !bdd.TestUserForCreate(bdd.GenerateNameUser(), userInfo["email"].(string)) {
+	randomUsername := bdd.GenerateNameUser()
+	if bdd.TestUserForCreate(randomUsername, userInfo["email"].(string)) {
 		newUser := bdd.User{
+			Name:              randomUsername,
 			Email:             primaryEmail,
 			DateCreateAccount: time.Now(),
 			ImagePp:           userInfo["avatar_url"].(string),

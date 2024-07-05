@@ -3,9 +3,12 @@ package auth
 import (
 	"context"
 	"encoding/json"
-	"fmt"
+	"forum/internal/api/bdd"
+	"forum/internal/utils"
+	"github.com/google/uuid"
 	"golang.org/x/oauth2"
 	"net/http"
+	"time"
 )
 
 func (a *App) OAuthHandler(w http.ResponseWriter, r *http.Request) {
@@ -39,5 +42,34 @@ func (a *App) OAuthCallbackHandler(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	fmt.Fprintf(w, "User Info: %v", userInfo)
+	primaryEmail := userInfo["email"].(string)
+
+	randomUsername := bdd.GenerateNameUser()
+	if bdd.TestUserForCreate(randomUsername, userInfo["email"].(string)) {
+		newUser := bdd.User{
+			Name:              randomUsername,
+			Email:             primaryEmail,
+			DateCreateAccount: time.Now(),
+			ImagePp:           userInfo["picture"].(string),
+			ConnexionDate:     time.Now(),
+		}
+
+		bdd.InsertUser(newUser)
+	}
+
+	userInfos, _ := bdd.GetInfosUser(userInfo["email"].(string))
+	store := utils.GetStore()
+	session, _ := store.Get(r, "cookie-name")
+	session.Values["authenticated"] = true
+	session.Values["userId"] = userInfos.Id
+	session.Values["userUUID"] = uuid.NewString()
+	session.Values["username"] = userInfos.Name
+	session.Values["email"] = userInfos.Email
+	session.Values["profilePicture"] = userInfos.ImagePp
+	session.Values["authority"] = userInfos.Authority
+	errSave := session.Save(r, w)
+	if errSave != nil {
+		return
+	}
+	http.Redirect(w, r, "/", http.StatusFound)
 }

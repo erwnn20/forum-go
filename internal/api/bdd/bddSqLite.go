@@ -652,7 +652,6 @@ func ListIdCommentary() []int {
 
 func GenerateNameUser() string {
 	name := "user" + strconv.Itoa(len(ListIdUser())+1)
-	fmt.Println(name)
 	return name
 }
 
