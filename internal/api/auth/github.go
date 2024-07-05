@@ -78,7 +78,7 @@ func (a *App) GithubCallbackHandler(w http.ResponseWriter, r *http.Request) {
 	userInfo["email"] = primaryEmail
 	fmt.Fprintf(w, "User Info: %v", userInfo)
 
-	if !bdd.UserExists(bdd.DB, userInfo["email"].(string)) {
+	if !bdd.TestUserForCreate(bdd.GenerateNameUser(), userInfo["email"].(string)) {
 		newUser := bdd.User{
 			Email:             primaryEmail,
 			DateCreateAccount: time.Now(),
@@ -86,10 +86,10 @@ func (a *App) GithubCallbackHandler(w http.ResponseWriter, r *http.Request) {
 			ConnexionDate:     time.Now(),
 		}
 
-		bdd.InsertUser(bdd.DB, newUser)
+		bdd.InsertUser(newUser)
 	}
 
-	userInfos, _ := bdd.GetInfosUser(bdd.DB, userInfo["email"].(string))
+	userInfos, _ := bdd.GetInfosUser(userInfo["email"].(string))
 	store := utils.GetStore()
 	session, _ := store.Get(r, "cookie-name")
 	session.Values["authenticated"] = true

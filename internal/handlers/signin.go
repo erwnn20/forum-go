@@ -26,9 +26,9 @@ func SigninHandler(w http.ResponseWriter, r *http.Request) {
 		Password: password,
 	}
 
-	var ok, _ = bdd.ConnectAccount(bdd.DB, newUser)
+	var ok, _ = bdd.ConnectAccount(newUser)
 	if ok {
-		userInfos, _ := bdd.GetInfosUser(bdd.DB, email)
+		userInfos, _ := bdd.GetInfosUser(email)
 		store := utils.GetStore()
 		session, _ := store.Get(r, "cookie-name")
 		session.Values["authenticated"] = true
