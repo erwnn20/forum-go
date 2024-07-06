@@ -99,13 +99,10 @@ func DisConnect(db *sql.DB) {
 func Test() {
 
 	DB = Connect()
-
-	GenerateNameUser()
-	InsertTopic(Topic{Id: 3,
-		Title:   "foot",
-		TopicId: 1})
-	fmt.Println(GetTopic(1))
-
+	err := DeleteReactionValue(2)
+	if err != nil {
+		return
+	}
 	DisConnect(DB)
 
 }
@@ -496,11 +493,11 @@ func GetInfosUser(email string) (*User, error) {
 
 // GetUser with param pointer of dataBaseUser and int id and return a Struct User
 func GetUser(id int) User {
-	query := `SELECT name, email, dateCreateAccount, imagePp, authority   FROM users WHERE id = ?`
+	query := `SELECT id, name, email, dateCreateAccount, imagePp, authority   FROM users WHERE id = ?`
 	row := DB.QueryRow(query, id)
 
 	var user User
-	err := row.Scan(&user.Name, &user.Email, &user.DateCreateAccount, &user.ImagePp, &user.Authority)
+	err := row.Scan(&user.Id, &user.Name, &user.Email, &user.DateCreateAccount, &user.ImagePp, &user.Authority)
 	if err != nil {
 		log.Fatal(err)
 	}
@@ -535,11 +532,11 @@ func ListIdUser() []int {
 
 // GetTopic take int id and return a Struct Topic
 func GetTopic(id int) Topic {
-	query := `SELECT title FROM topics WHERE id = ?`
+	query := `SELECT id, title, topicId FROM topics WHERE id = ?`
 	row := DB.QueryRow(query, id)
 
 	var topic Topic
-	err := row.Scan(&topic.Title)
+	err := row.Scan(&topic.Id, &topic.Title, &topic.TopicId)
 	if err != nil {
 		log.Fatal(err)
 	}
@@ -574,11 +571,11 @@ func ListIdTopic() []int {
 
 // GetPost take int id and return a Struct Post
 func GetPost(id int) Post {
-	query := `SELECT title, datePost, textContent, imgContent  FROM posts WHERE id = ?`
+	query := `SELECT id, title, datePost, textContent, imgContent, topicId, idUser  FROM posts WHERE id = ?`
 	row := DB.QueryRow(query, id)
 
 	var post Post
-	err := row.Scan(&post.Title, post.DatePost, &post.TextContent, &post.ImgContent)
+	err := row.Scan(&post.Id, &post.Title, post.DatePost, &post.TextContent, &post.ImgContent, &post.TopicId, &post.IdUser)
 	if err != nil {
 		log.Fatal(err)
 	}
@@ -592,9 +589,7 @@ func ListIdPost() []int {
 	if err != nil {
 		log.Fatal(err)
 	}
-
 	var postId []int
-
 	for rows.Next() {
 		var id int
 		err := rows.Scan(&id)
@@ -603,11 +598,9 @@ func ListIdPost() []int {
 		}
 		postId = append(postId, id)
 	}
-
 	if err := rows.Err(); err != nil {
 		log.Fatal(err)
 	}
-
 	return postId
 }
 
@@ -615,7 +608,6 @@ func ListIdPost() []int {
 func GetCommentary(id int) Commentary {
 	query := `SELECT id, dateCommentary, imgContent, CommentaryContent, idUser, idPost FROM commentaries WHERE id = ?`
 	row := DB.QueryRow(query, id)
-
 	var commentary Commentary
 	err := row.Scan(&commentary.Id, &commentary.DateCommentary, commentary.ImgContent, commentary.CommentaryContent, &commentary.IdUser, &commentary.IdPost)
 	if err != nil {
@@ -690,7 +682,7 @@ func GenerateNameUser() {
 // UpdatePost take a Post and update post in the database based on its ID
 func UpdatePost(post Post) error {
 	query := `UPDATE posts SET title = ?, datePost = ?, textContent = ?, imgContent = ?, topicId = ? WHERE id = ?`
-	_, err := DB.Exec(query, post.Title, post.DatePost, post.TextContent, post.ImgContent, post.TopicId)
+	_, err := DB.Exec(query, post.Title, post.DatePost, post.TextContent, post.ImgContent, post.TopicId, post.Id)
 	if err != nil {
 		return err
 	}
@@ -700,7 +692,7 @@ func UpdatePost(post Post) error {
 // UpdateReaction take a Reaction and update Reaction in the database based on its ID
 func UpdateReaction(reaction Reaction) error {
 	query := `UPDATE reactions SET likeOrDislike = ?, reactionContent = ? WHERE id = ?`
-	_, err := DB.Exec(query, reaction.LikeOrDislike, reaction.ReactionContent)
+	_, err := DB.Exec(query, reaction.LikeOrDislike, reaction.ReactionContent, reaction.Id)
 	if err != nil {
 		return err
 	}
@@ -710,7 +702,7 @@ func UpdateReaction(reaction Reaction) error {
 // UpdateCommentaries take a Commentary and update Reaction in the database based on its ID
 func UpdateCommentaries(commentary Commentary) error {
 	query := `UPDATE commentaries SET dateCommentary = ?, imgContent = ?, commentaryContent = ? WHERE id = ?`
-	_, err := DB.Exec(query, commentary.DateCommentary, commentary.ImgContent, commentary.CommentaryContent)
+	_, err := DB.Exec(query, commentary.DateCommentary, commentary.ImgContent, commentary.CommentaryContent, commentary.Id)
 	if err != nil {
 		return err
 	}
@@ -727,11 +719,49 @@ func UpdateUser(user User) error {
 	return nil
 }
 
+// DeleteCommentaryValue deletes a comment from the database based on its ID
+func DeleteCommentaryValue(commentaryId int) error {
+	query := `DELETE FROM commentaries WHERE id = ?`
+	_, err := DB.Exec(query, commentaryId)
+	if err != nil {
+		return err
+	}
+	return nil
+}
+
+// DeleteReactionValue deletes a reaction from the database based on its ID
+func DeleteReactionValue(reactionId int) error {
+	query := `DELETE FROM reactions WHERE id = ?`
+	_, err := DB.Exec(query, reactionId)
+	if err != nil {
+		return err
+	}
+	return nil
+}
+
+// DeletePostValue deletes a post from the database based on its ID
+func DeletePostValue(postId int) error {
+	query := `DELETE FROM posts WHERE id = ?`
+	_, err := DB.Exec(query, postId)
+	if err != nil {
+		return err
+	}
+	return nil
+}
+
+// DeleteTopicValue deletes a topic from the database based on its ID
+func DeleteTopicValue(topicId int) error {
+	query := `DELETE FROM topics WHERE id = ?`
+	_, err := DB.Exec(query, topicId)
+	if err != nil {
+		return err
+	}
+	return nil
+}
+
 //b2ffe8bfad82a21690198cf50c416dda0ef5015d51eed056e1ec80d297314bbf
 //docker exec -ti pg-container psql -U postgres
 //\c bdd
 // \dt
 
-//changer les methode get pour avoir meme les id...
-// faire fonction qui change user
 // supp reactions, commentaries
