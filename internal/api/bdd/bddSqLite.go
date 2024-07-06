@@ -99,10 +99,7 @@ func DisConnect(db *sql.DB) {
 func Test() {
 
 	DB = Connect()
-	err := DeleteReactionValue(2)
-	if err != nil {
-		return
-	}
+
 	DisConnect(DB)
 
 }
@@ -134,8 +131,7 @@ func CreateTableUser() {
 	}
 }
 
-// DeleteTableUsers delete the users Table in dataBase
-func DeleteTableUsers(db *sql.DB) {
+func DeleteTable(db *sql.DB) {
 	query := `DROP TABLE IF EXISTS users;`
 	_, err := DB.Exec(query)
 	if err != nil {
@@ -162,15 +158,6 @@ func CreateTablePosts() {
 	}
 }
 
-// DeleteTablePosts with param pointer of dataBaseUser delete the posts Table in dataBase
-func DeleteTablePosts(db *sql.DB) {
-	query := `DROP TABLE IF EXISTS posts;`
-	_, err := db.Exec(query)
-	if err != nil {
-		log.Fatal(err)
-	}
-}
-
 // CreateTableCommentaries  create commentaries in dataBase commentaries Table
 func CreateTableCommentaries() {
 	query := `CREATE TABLE IF NOT EXISTS commentaries(
@@ -184,15 +171,6 @@ func CreateTableCommentaries() {
     FOREIGN KEY (idPost) REFERENCES posts(id)
 );`
 	_, err := DB.Exec(query)
-	if err != nil {
-		log.Fatal(err)
-	}
-}
-
-// DeleteTableCommentaries with param pointer of dataBaseUser delete the commentaries Table in dataBase
-func DeleteTableCommentaries(db *sql.DB) {
-	query := `DROP TABLE IF EXISTS commentaries;`
-	_, err := db.Exec(query)
 	if err != nil {
 		log.Fatal(err)
 	}
@@ -216,15 +194,6 @@ func CreateTableReactions() {
 	}
 }
 
-// DeleteTableReactions with param pointer of dataBaseUser delete reactions in dataBase reactions Table
-func DeleteTableReactions(db *sql.DB) {
-	query := `DROP TABLE IF EXISTS reactions;`
-	_, err := db.Exec(query)
-	if err != nil {
-		log.Fatal(err)
-	}
-}
-
 // CreateTableTopics with param pointer of dataBaseUser create topics in dataBase topics Table
 func CreateTableTopics() {
 	query := `CREATE TABLE IF NOT EXISTS topics (
@@ -234,15 +203,6 @@ func CreateTableTopics() {
 		FOREIGN KEY (topicId) REFERENCES posts(id)
 	);`
 	_, err := DB.Exec(query)
-	if err != nil {
-		log.Fatal(err)
-	}
-}
-
-// DeleteTableTopics with param pointer of dataBaseUser delete topics in dataBase topics Table
-func DeleteTableTopics(db *sql.DB) {
-	query := `DROP TABLE IF EXISTS topics;`
-	_, err := db.Exec(query)
 	if err != nil {
 		log.Fatal(err)
 	}
