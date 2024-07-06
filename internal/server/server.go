@@ -52,24 +52,26 @@ func StartServer() {
 	utils.InitializeSessionStore()
 	bdd.InitBdd()
 
+	mux := http.NewServeMux()
+
 	fs := http.FileServer(http.Dir("web/static"))
-	http.Handle("/static/", http.StripPrefix("/static/", fs))
+	mux.Handle("/static/", http.StripPrefix("/static/", fs))
 
 	internalFs := http.FileServer(http.Dir("internal"))
-	http.Handle("/internal/", http.StripPrefix("/internal/", internalFs))
+	mux.Handle("/internal/", http.StripPrefix("/internal/", internalFs))
 
-	http.HandleFunc("/", handlers.HomePageHandler)
-	http.HandleFunc("/signup", handlers.SignupHandler)
-	http.HandleFunc("/signin", handlers.SigninHandler)
-	http.HandleFunc("/logout", handlers.LogoutHandler)
+	mux.HandleFunc("/", handlers.HomePageHandler)
+	mux.HandleFunc("/signup", handlers.SignupHandler)
+	mux.HandleFunc("/signin", handlers.SigninHandler)
+	mux.HandleFunc("/logout", handlers.LogoutHandler)
 
-	http.HandleFunc("/auth/oauth", app.OAuthHandler)
-	http.HandleFunc("/auth/callback", app.OAuthCallbackHandler)
+	mux.HandleFunc("/auth/oauth", app.OAuthHandler)
+	mux.HandleFunc("/auth/callback", app.OAuthCallbackHandler)
 
-	http.HandleFunc("/auth/github/login", app.GithubLoginHandler)
-	http.HandleFunc("/auth/github/callback", app.GithubCallbackHandler)
+	mux.HandleFunc("/auth/github/login", app.GithubLoginHandler)
+	mux.HandleFunc("/auth/github/callback", app.GithubCallbackHandler)
 
-	http.HandleFunc("/echo/", func(w http.ResponseWriter, r *http.Request) {
+	mux.HandleFunc("/echo/", func(w http.ResponseWriter, r *http.Request) {
 		if strings.HasPrefix(r.URL.Path, "/echo/") {
 			handlers.HandleWS(w, r)
 		} else {
@@ -78,13 +80,22 @@ func StartServer() {
 	})
 
 	// for test
-	http.HandleFunc("/test", func(w http.ResponseWriter, r *http.Request) {
+	mux.HandleFunc("/test", func(w http.ResponseWriter, r *http.Request) {
 		http.ServeFile(w, r, "web/templates/topic.html")
 	})
 
-	fmt.Println("Server started on port 8080 \nhttp://localhost:8080")
-	err := http.ListenAndServe(":8080", nil)
-	if err != nil {
-		return
+	server := &http.Server{
+		Addr:    ":443",
+		Handler: mux,
 	}
+
+	go func() {
+		fmt.Println("Server started on https://localhost")
+		err := server.ListenAndServeTLS("server.crt", "server.key")
+		if err != nil {
+			log.Fatal("ListenAndServeTLS", err)
+		}
+	}()
+
+	select {}
 }
