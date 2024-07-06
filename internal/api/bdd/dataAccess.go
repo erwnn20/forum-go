@@ -127,11 +127,11 @@ func (da DataAccess) ListIdPost() []int {
 
 // GetCommentary take int id and return a Struct Commentary
 func (da DataAccess) GetCommentary(id int) Commentary {
-	query := `SELECT dateCommentary, imgContent, CommentaryContent FROM posts WHERE id = ?`
+	query := `SELECT id, dateCommentary, imgContent, CommentaryContent, idUser, idPost FROM commentaries WHERE id = ?`
 	row := DB.QueryRow(query, id)
 
 	var commentary Commentary
-	err := row.Scan(&commentary.DateCommentary, commentary.ImgContent, commentary.CommentaryContent)
+	err := row.Scan(&commentary.Id, &commentary.DateCommentary, &commentary.ImgContent, &commentary.CommentaryContent, &commentary.IdUser, &commentary.IdPost)
 	if err != nil {
 		log.Fatal(err)
 	}
@@ -196,10 +196,10 @@ func (da DataAccess) InsertTopic(topic Topic) int {
 
 // InsertCommentary with param pointer of dataBaseUser and struct Commentary and return the id of the Commentary
 func (da DataAccess) InsertCommentary(commentary Commentary) int {
-	query := `INSERT INTO commentaries (dateCommentary, imgContent, CommentaryContent, idUser, IdPost) 
-				VALUES (?, ?, ?, ?, ?) RETURNING id`
+	query := `INSERT INTO commentaries (id, dateCommentary, imgContent, CommentaryContent, idUser, IdPost) 
+				VALUES (?, ?, ?, ?, ?, ?) RETURNING id`
 	var pk int
-	err := DB.QueryRow(query, commentary.DateCommentary, commentary.ImgContent, commentary.CommentaryContent, commentary.IdUser, commentary.IdPost).Scan(&pk)
+	err := DB.QueryRow(query, commentary.Id, commentary.DateCommentary, commentary.ImgContent, commentary.CommentaryContent, commentary.IdUser, commentary.IdPost).Scan(&pk)
 	if err != nil {
 		if errors.Is(err, sql.ErrNoRows) {
 			log.Fatal("No rows found with ID ", pk)
