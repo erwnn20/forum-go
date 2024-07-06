@@ -1,14 +1,14 @@
-const output = document.getElementById("commentSection");
-const socketTopic = new WebSocket("ws://localhost:8080/echo/post");
-let imgTopic64 = '';
+const output = document.getElementById('commentSection');
+const socketPosts = new WebSocket('ws://localhost:8080/echo/post');
+let imgPost64 = '';
 
-socketTopic.onopen = function () {
-    socketTopic.send("get");
+socketPosts.onopen = function () {
+    socketPosts.send('get');
 };
 
-socketTopic.onmessage = function (e) {
-    output.innerHTML = ""
-    const postList = e.data !== "null" ? JSON.parse(e.data) : [];
+socketPosts.onmessage = function (e) {
+    output.innerHTML = ''
+    const postList = e.data !== 'null' ? JSON.parse(e.data) : [];
     setPosts(postList)
 };
 
@@ -35,24 +35,24 @@ function setPosts(postList) {
 
     if (postList != null)
         postList.forEach((postData, index) => {
-            const post = document.createElement("div");
+            const post = document.createElement('div');
             post.classList.add('post');
             post.setAttribute('data-ID', `${postData.ID}`)
 
-            const userInfos = document.createElement("div");
-            userInfos.classList.add("user");
+            const userInfos = document.createElement('div');
+            userInfos.classList.add('user');
             userInfos.innerHTML += `<h3>${postData.User.Name}</h3>`;
             userInfos.innerHTML += userSvg;
             userInfos.innerHTML += `<p>rang</p>`;
             post.appendChild(userInfos);
 
-            const messageInfos = document.createElement("div");
-            messageInfos.classList.add("message");
+            const messageInfos = document.createElement('div');
+            messageInfos.classList.add('message');
             const date = new Date(postData.Date);
-            messageInfos.innerHTML += `<div class="postTitle"><h4>${postData.Title}</h4><p>posted on ${date}</p></div>`;
+            messageInfos.innerHTML += `<div class='postTitle'><h4>${postData.Title}</h4><p>posted on ${date}</p></div>`;
             messageInfos.innerHTML += `<div>`
             if (postData.TextContent) {
-                const messageText = document.createElement("p");
+                const messageText = document.createElement('p');
                 messageText.textContent = postData.TextContent;
                 messageInfos.appendChild(messageText);
             }
@@ -62,7 +62,7 @@ function setPosts(postList) {
 
             messageInfos.innerHTML += postRating;
 
-            const commentContainer = document.createElement("div");
+            const commentContainer = document.createElement('div');
             commentContainer.classList.add('comment-container');
 
             const commentButtons = document.createElement('div');
@@ -112,17 +112,16 @@ function setPosts(postList) {
     else console.error('postList not found');
 }
 
-function sendPost() {
-    const titleInput = document.getElementById("title");
-    const textInput = document.getElementById("textInput");
+function sendNewPost() {
+    const titleInput = document.getElementById('title');
+    const textInput = document.getElementById('textInput');
 
-    socketTopic.send(JSON.stringify({
-        topicUD: 0,
+    socketPosts.send(JSON.stringify({
         title: titleInput.value,
         textContent: textInput.value,
-        imgData: imgTopic64,
+        imgData: imgPost64,
     }));
-    imgTopic64 = '';
+    imgPost64 = '';
 }
 
 document.getElementById('imageInput').addEventListener('change', function (event) {
@@ -144,7 +143,7 @@ document.getElementById('imageInput').addEventListener('change', function (event
         reader.onload = function (e) {
             preview.src = e.target.result;
             preview.style.display = '';
-            imgTopic64 = e.target.result.split(',')[1];
+            imgPost64 = e.target.result.split(',')[1];
         };
         reader.readAsDataURL(file);
     } else {

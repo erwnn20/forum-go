@@ -49,11 +49,11 @@ func (da DataAccess) ListIdUser() []int {
 
 // GetTopic take int id and return a Struct Topic
 func (da DataAccess) GetTopic(id int) Topic {
-	query := `SELECT title FROM topics WHERE id = ?`
+	query := `SELECT id, title, topicId FROM topics WHERE id = ?`
 	row := DB.QueryRow(query, id)
 
 	var topic Topic
-	err := row.Scan(&topic.Title)
+	err := row.Scan(&topic.Id, &topic.Title, &topic.TopicId)
 	if err != nil {
 		log.Fatal(err)
 	}
@@ -181,8 +181,8 @@ func (da DataAccess) InsertPost(post Post) int {
 
 // InsertTopic with param pointer of dataBaseUser and struct Topic
 func (da DataAccess) InsertTopic(topic Topic) int {
-	query := `INSERT INTO topics (title, topicId) 
-				VALUES (?, ?) RETURNING id`
+	query := `INSERT INTO topics (id, title, topicId) 
+				VALUES (?, ?, ?) RETURNING id`
 	var pk int
 	err := DB.QueryRow(query, topic.Id, topic.Title, topic.TopicId).Scan(&pk)
 	if err != nil {

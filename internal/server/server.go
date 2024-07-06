@@ -13,7 +13,6 @@ import (
 	"log"
 	"net/http"
 	"os"
-	"strings"
 )
 
 func StartServer() {
@@ -69,14 +68,10 @@ func StartServer() {
 	http.HandleFunc("/auth/github/callback", app.GithubCallbackHandler)
 
 	http.HandleFunc("/echo/", func(w http.ResponseWriter, r *http.Request) {
-		if strings.HasPrefix(r.URL.Path, "/echo/") {
-			handlers.HandleWS(w, r)
-		} else {
-			http.NotFound(w, r)
-		}
+		handlers.HandleWS(w, r)
 	})
-	// for test
-	http.HandleFunc("/test", func(w http.ResponseWriter, r *http.Request) {
+
+	http.HandleFunc("/topic/", func(w http.ResponseWriter, r *http.Request) {
 		http.ServeFile(w, r, "web/templates/topic.html")
 	})
 

@@ -8,6 +8,8 @@ import (
 	"github.com/gorilla/websocket"
 	"net/http"
 	"os"
+	"strconv"
+	"strings"
 	"time"
 )
 
@@ -113,14 +115,22 @@ func HandlePostWS(w http.ResponseWriter, r *http.Request, da DataAccess) {
 			}
 		}
 
+		msgOutput.TopicID = -1
+		segments := strings.Split(r.URL.Path, "/")
+		if number, err := strconv.Atoi(segments[len(segments)-1]); err == nil {
+			msgOutput.TopicID = number
+		} else {
+			_ = fmt.Errorf("failed to convert to number: %v", err)
+		}
+
 		if msgOutput.Title != "" {
 			session, _ := utils.GetStore().Get(r, "cookie-name")
 			msgOutput.UserID = session.Values["userId"].(int)
-			getTopicById(msgOutput.TopicID, da).newPost(da, msgOutput)
+			da.GetTopic(msgOutput.TopicID).newPost(da, msgOutput)
 		}
 
 		// send postList from topic back to browser
-		data, _ := json.Marshal(getTopicById(msgOutput.TopicID, da).GetPosts(da))
+		data, _ := json.Marshal(da.GetTopic(msgOutput.TopicID).GetPosts(da))
 		if err := conn.WriteMessage(msgType, data); err != nil {
 			fmt.Printf("err socket : %s", err)
 			return
