@@ -76,6 +76,7 @@ func StartServer() {
 			http.NotFound(w, r)
 		}
 	})
+
 	// for test
 	http.HandleFunc("/test", func(w http.ResponseWriter, r *http.Request) {
 		http.ServeFile(w, r, "web/templates/topic.html")
