@@ -3,7 +3,10 @@ const socketPosts = new WebSocket('ws://localhost:8080/echo/post');
 let imgPost64 = '';
 
 socketPosts.onopen = function () {
-    socketPosts.send('get');
+    socketPosts.send(JSON.stringify({
+        method: 'get',
+        topicID: getTopicId(window.location.pathname),
+    }));
 };
 
 socketPosts.onmessage = function (e) {
@@ -117,6 +120,8 @@ function sendNewPost() {
     const textInput = document.getElementById('textInput');
 
     socketPosts.send(JSON.stringify({
+        method: 'post',
+        topicID: getTopicId(window.location.pathname),
         title: titleInput.value,
         textContent: textInput.value,
         imgData: imgPost64,
@@ -152,3 +157,13 @@ document.getElementById('imageInput').addEventListener('change', function (event
         preview.src = '';
     }
 });
+
+function getTopicId(str) {
+    const segments = str.split('/');
+
+    if (segments.length === 0) return -1
+    const number = parseInt(segments[segments.length - 1], 10);
+    if (isNaN(number)) return -1
+
+    return number;
+}

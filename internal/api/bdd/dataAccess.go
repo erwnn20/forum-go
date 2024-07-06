@@ -88,11 +88,11 @@ func (da DataAccess) ListIdTopic() []int {
 
 // GetPost take int id and return a Struct Post
 func (da DataAccess) GetPost(id int) Post {
-	query := `SELECT title, datePost, textContent, imgContent  FROM posts WHERE id = ?`
+	query := `SELECT id, title, textContent, imgContent, datePost, idUser, topicId  FROM posts WHERE id = ?`
 	row := DB.QueryRow(query, id)
 
 	var post Post
-	err := row.Scan(&post.Title, post.DatePost, &post.TextContent, &post.ImgContent)
+	err := row.Scan(&post.Id, &post.Title, &post.TextContent, &post.ImgContent, &post.DatePost, &post.IdUser, &post.TopicId)
 	if err != nil {
 		log.Fatal(err)
 	}

@@ -8,8 +8,6 @@ import (
 	"github.com/gorilla/websocket"
 	"net/http"
 	"os"
-	"strconv"
-	"strings"
 	"time"
 )
 
@@ -86,6 +84,7 @@ func imgSavePost(postID int, imgData64 string) (imgPath string) {
 // WS
 
 type WsPostMessage struct {
+	Method      string `json:"method"`
 	TopicID     int    `json:"topicID"`
 	UserID      int    `json:"userID"`
 	Title       string `json:"title"`
@@ -108,25 +107,17 @@ func HandlePostWS(w http.ResponseWriter, r *http.Request, da DataAccess) {
 			return
 		}
 
-		if string(msg) != "get" {
-			err := json.Unmarshal(msg, msgOutput)
-			if err != nil {
-				fmt.Println(err)
+		err := json.Unmarshal(msg, msgOutput)
+		if err != nil {
+			fmt.Println(err)
+		}
+
+		if msgOutput.Method == "post" {
+			if msgOutput.Title != "" {
+				session, _ := utils.GetStore().Get(r, "cookie-name")
+				msgOutput.UserID = session.Values["userId"].(int)
+				da.GetTopic(msgOutput.TopicID).newPost(da, msgOutput)
 			}
-		}
-
-		msgOutput.TopicID = -1
-		segments := strings.Split(r.URL.Path, "/")
-		if number, err := strconv.Atoi(segments[len(segments)-1]); err == nil {
-			msgOutput.TopicID = number
-		} else {
-			_ = fmt.Errorf("failed to convert to number: %v", err)
-		}
-
-		if msgOutput.Title != "" {
-			session, _ := utils.GetStore().Get(r, "cookie-name")
-			msgOutput.UserID = session.Values["userId"].(int)
-			da.GetTopic(msgOutput.TopicID).newPost(da, msgOutput)
 		}
 
 		// send postList from topic back to browser

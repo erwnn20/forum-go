@@ -15,7 +15,6 @@ socketTopic.onmessage = function (e) {
 function setTopics(topicList) {
     if (topicList != null)
         topicList.forEach((topicData, index) => {
-            // output.innerHTML += `<li>${topicData}</li>`
             output.innerHTML += `<li>
                                     <div class="categorySubDiv">
                                         <svg class="chatIcon" fill="#000000" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 60 60">
