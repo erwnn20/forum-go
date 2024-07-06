@@ -101,6 +101,10 @@ func Test() {
 	DB = Connect()
 
 	GenerateNameUser()
+	InsertTopic(Topic{Id: 3,
+		Title:   "foot",
+		TopicId: 1})
+	fmt.Println(GetTopic(1))
 
 	DisConnect(DB)
 
@@ -280,7 +284,7 @@ func InsertPost(post Post) int {
 // InsertTopic with param pointer of dataBaseUser and struct Topic
 func InsertTopic(topic Topic) int {
 	query := `INSERT INTO topics (id, title, topicId) 
-				VALUES (?, ?) RETURNING id`
+				VALUES (?, ?, ?) RETURNING id`
 	var pk int
 	err := DB.QueryRow(query, topic.Id, topic.Title, topic.TopicId).Scan(&pk)
 	if err != nil {
@@ -609,11 +613,11 @@ func ListIdPost() []int {
 
 // GetCommentary take int id and return a Struct Commentary
 func GetCommentary(id int) Commentary {
-	query := `SELECT dateCommentary, imgContent, CommentaryContent FROM posts WHERE id = ?`
+	query := `SELECT id, dateCommentary, imgContent, CommentaryContent, idUser, idPost FROM commentaries WHERE id = ?`
 	row := DB.QueryRow(query, id)
 
 	var commentary Commentary
-	err := row.Scan(&commentary.DateCommentary, commentary.ImgContent, commentary.CommentaryContent)
+	err := row.Scan(&commentary.Id, &commentary.DateCommentary, commentary.ImgContent, commentary.CommentaryContent, &commentary.IdUser, &commentary.IdPost)
 	if err != nil {
 		log.Fatal(err)
 	}
@@ -627,9 +631,7 @@ func ListIdCommentary() []int {
 	if err != nil {
 		log.Fatal(err)
 	}
-
 	var commentariesId []int
-
 	for rows.Next() {
 		var id int
 		err := rows.Scan(&id)
@@ -638,17 +640,91 @@ func ListIdCommentary() []int {
 		}
 		commentariesId = append(commentariesId, id)
 	}
-
 	if err := rows.Err(); err != nil {
 		log.Fatal(err)
 	}
-
 	return commentariesId
 }
 
+// GetReaction take int id and return a Struct Reaction
+func GetReaction(id int) Reaction {
+	query := `SELECT id, likeOrDislike, reactionContent, idPost, idUser FROM reactions WHERE id = ?`
+	row := DB.QueryRow(query, id)
+
+	var reaction Reaction
+	err := row.Scan(&reaction.Id, &reaction.LikeOrDislike, &reaction.ReactionContent, &reaction.IdPost, &reaction.IdUser)
+	if err != nil {
+		log.Fatal(err)
+	}
+	return reaction
+}
+
+// ListIdReaction returns a slice of Reaction IDs
+func ListIdReaction() []int {
+	query := `SELECT id FROM reactions`
+	rows, err := DB.Query(query)
+	if err != nil {
+		log.Fatal(err)
+	}
+	var reactionsId []int
+	for rows.Next() {
+		var id int
+		err := rows.Scan(&id)
+		if err != nil {
+			log.Fatal(err)
+		}
+		reactionsId = append(reactionsId, id)
+	}
+	if err := rows.Err(); err != nil {
+		log.Fatal(err)
+	}
+	return reactionsId
+}
+
+// GenerateNameUser generate a name for connexion
 func GenerateNameUser() {
 	name := "user" + strconv.Itoa(len(ListIdUser())+1)
 	fmt.Println(name)
+}
+
+// UpdatePost take a Post and update post in the database based on its ID
+func UpdatePost(post Post) error {
+	query := `UPDATE posts SET title = ?, datePost = ?, textContent = ?, imgContent = ?, topicId = ? WHERE id = ?`
+	_, err := DB.Exec(query, post.Title, post.DatePost, post.TextContent, post.ImgContent, post.TopicId)
+	if err != nil {
+		return err
+	}
+	return nil
+}
+
+// UpdateReaction take a Reaction and update Reaction in the database based on its ID
+func UpdateReaction(reaction Reaction) error {
+	query := `UPDATE reactions SET likeOrDislike = ?, reactionContent = ? WHERE id = ?`
+	_, err := DB.Exec(query, reaction.LikeOrDislike, reaction.ReactionContent)
+	if err != nil {
+		return err
+	}
+	return nil
+}
+
+// UpdateCommentaries take a Commentary and update Reaction in the database based on its ID
+func UpdateCommentaries(commentary Commentary) error {
+	query := `UPDATE commentaries SET dateCommentary = ?, imgContent = ?, commentaryContent = ? WHERE id = ?`
+	_, err := DB.Exec(query, commentary.DateCommentary, commentary.ImgContent, commentary.CommentaryContent)
+	if err != nil {
+		return err
+	}
+	return nil
+}
+
+// UpdateUser take a User and update User in the database based on its ID
+func UpdateUser(user User) error {
+	query := `UPDATE users SET name = ?, email = ?, password = ? , dateCreatAccount = ?, imagePp = ?, authority = ?, connexionDate = ? WHERE id = ?`
+	_, err := DB.Exec(query, user.Name, user.Email, user.Password, user.DateCreateAccount, user.ImagePp, user.Authority, user.ConnexionDate)
+	if err != nil {
+		return err
+	}
+	return nil
 }
 
 //b2ffe8bfad82a21690198cf50c416dda0ef5015d51eed056e1ec80d297314bbf
@@ -656,5 +732,6 @@ func GenerateNameUser() {
 //\c bdd
 // \dt
 
-// nom generique
-// faire fonction qui cnage et supp post, commentaire, like, dislike
+//changer les methode get pour avoir meme les id...
+// faire fonction qui change user
+// supp reactions, commentaries
