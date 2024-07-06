@@ -5,11 +5,14 @@ type DataAccess interface {
 	ListIdUser() []int
 	GetTopic(id int) Topic
 	ListIdTopic() []int
+	InsertTopic(topic Topic) int
 	GetPost(id int) Post
 	ListIdPost() []int
+	InsertPost(post Post) int
 	GetCommentary(id int) Commentary
 	ListIdCommentary() []int
-	InsertPost(post Post) int
-	InsertTopic(topic Topic) int
 	InsertCommentary(commentary Commentary) int
+	GetReaction(id int) Reaction
+	ListIdReaction() []int
+	InsertReaction(reaction Reaction) int
 }

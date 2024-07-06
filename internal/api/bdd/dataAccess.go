@@ -86,6 +86,21 @@ func (da DataAccess) ListIdTopic() []int {
 	return topicsId
 }
 
+// InsertTopic with param pointer of dataBaseUser and struct Topic
+func (da DataAccess) InsertTopic(topic Topic) int {
+	query := `INSERT INTO topics (id, title, topicId) 
+				VALUES (?, ?, ?) RETURNING id`
+	var pk int
+	err := DB.QueryRow(query, topic.Id, topic.Title, topic.TopicId).Scan(&pk)
+	if err != nil {
+		if errors.Is(err, sql.ErrNoRows) {
+			log.Fatal("No rows found with ID ", pk)
+		}
+		log.Fatal(err)
+	}
+	return pk
+}
+
 // GetPost take int id and return a Struct Post
 func (da DataAccess) GetPost(id int) Post {
 	query := `SELECT id, title, textContent, imgContent, datePost, idUser, topicId  FROM posts WHERE id = ?`
@@ -123,6 +138,21 @@ func (da DataAccess) ListIdPost() []int {
 	}
 
 	return postId
+}
+
+// InsertPost with param pointer of dataBaseUser and struct Post and return the id of the Post
+func (da DataAccess) InsertPost(post Post) int {
+	query := `INSERT INTO posts (title, textContent, imgContent, datePost, idUser, topicId) 
+				VALUES (?, ?, ?, ?, ?, ?) RETURNING id`
+	var pk int
+	err := DB.QueryRow(query, post.Title, post.TextContent, post.ImgContent, post.DatePost, post.IdUser, post.TopicId).Scan(&pk)
+	if err != nil {
+		if errors.Is(err, sql.ErrNoRows) {
+			log.Fatal("No rows found with ID ", pk)
+		}
+		log.Fatal(err)
+	}
+	return pk
 }
 
 // GetCommentary take int id and return a Struct Commentary
@@ -164,36 +194,6 @@ func (da DataAccess) ListIdCommentary() []int {
 	return commentariesId
 }
 
-// InsertPost with param pointer of dataBaseUser and struct Post and return the id of the Post
-func (da DataAccess) InsertPost(post Post) int {
-	query := `INSERT INTO posts (title, textContent, imgContent, datePost, idUser, topicId) 
-				VALUES (?, ?, ?, ?, ?, ?) RETURNING id`
-	var pk int
-	err := DB.QueryRow(query, post.Title, post.TextContent, post.ImgContent, post.DatePost, post.IdUser, post.TopicId).Scan(&pk)
-	if err != nil {
-		if errors.Is(err, sql.ErrNoRows) {
-			log.Fatal("No rows found with ID ", pk)
-		}
-		log.Fatal(err)
-	}
-	return pk
-}
-
-// InsertTopic with param pointer of dataBaseUser and struct Topic
-func (da DataAccess) InsertTopic(topic Topic) int {
-	query := `INSERT INTO topics (id, title, topicId) 
-				VALUES (?, ?, ?) RETURNING id`
-	var pk int
-	err := DB.QueryRow(query, topic.Id, topic.Title, topic.TopicId).Scan(&pk)
-	if err != nil {
-		if errors.Is(err, sql.ErrNoRows) {
-			log.Fatal("No rows found with ID ", pk)
-		}
-		log.Fatal(err)
-	}
-	return pk
-}
-
 // InsertCommentary with param pointer of dataBaseUser and struct Commentary and return the id of the Commentary
 func (da DataAccess) InsertCommentary(commentary Commentary) int {
 	query := `INSERT INTO commentaries (id, dateCommentary, imgContent, CommentaryContent, idUser, IdPost) 
@@ -207,6 +207,41 @@ func (da DataAccess) InsertCommentary(commentary Commentary) int {
 		log.Fatal(err)
 	}
 	return pk
+}
+
+// GetReaction take int id and return a Struct Reaction
+func (da DataAccess) GetReaction(id int) Reaction {
+	query := `SELECT id, likeOrDislike, reactionContent, idPost, idUser FROM reactions WHERE id = ?`
+	row := DB.QueryRow(query, id)
+
+	var reaction Reaction
+	err := row.Scan(&reaction.Id, &reaction.LikeOrDislike, &reaction.ReactionContent, &reaction.IdPost, &reaction.IdUser)
+	if err != nil {
+		log.Fatal(err)
+	}
+	return reaction
+}
+
+// ListIdReaction returns a slice of Reaction IDs
+func (da DataAccess) ListIdReaction() []int {
+	query := `SELECT id FROM reactions`
+	rows, err := DB.Query(query)
+	if err != nil {
+		log.Fatal(err)
+	}
+	var reactionsId []int
+	for rows.Next() {
+		var id int
+		err := rows.Scan(&id)
+		if err != nil {
+			log.Fatal(err)
+		}
+		reactionsId = append(reactionsId, id)
+	}
+	if err := rows.Err(); err != nil {
+		log.Fatal(err)
+	}
+	return reactionsId
 }
 
 // InsertReaction with param pointer of dataBaseUser and struct Reaction and return the id of the Reaction

@@ -321,3 +321,32 @@ func GetInfosUser(db *sql.DB, email string) (*User, error) {
 
 	return &user, nil
 }
+
+func ResetDB(user bool, topic bool, post bool, comments bool, reaction bool) {
+	InitBdd()
+
+	if user {
+		DeleteTableUsers(DB)
+		CreateTableUser(DB)
+	}
+
+	if topic {
+		DeleteTableTopics(DB)
+		CreateTableTopics(DB)
+	}
+
+	if post {
+		DeleteTablePosts(DB)
+		CreateTablePosts(DB)
+	}
+
+	if comments {
+		DeleteTableCommentaries(DB)
+		CreateTableCommentaries(DB)
+	}
+
+	if reaction {
+		DeleteTableReactions(DB)
+		CreateTableReactions(DB)
+	}
+}
