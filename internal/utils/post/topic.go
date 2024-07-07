@@ -63,7 +63,8 @@ func getTopicList(da DataAccess) (output []FrontTopic) {
 // WS
 
 type WsTopicMessage struct {
-	Title string `json:"title"`
+	Method string `json:"method"`
+	Title  string `json:"title"`
 }
 
 func HandleTopicWS(w http.ResponseWriter, r *http.Request, da DataAccess) {
@@ -73,6 +74,7 @@ func HandleTopicWS(w http.ResponseWriter, r *http.Request, da DataAccess) {
 	}
 	conn, _ := upgrader.Upgrade(w, r, nil)
 
+	var data []byte
 	var msgOutput = new(WsTopicMessage)
 
 	for {
@@ -81,17 +83,19 @@ func HandleTopicWS(w http.ResponseWriter, r *http.Request, da DataAccess) {
 			return
 		}
 
-		if string(msg) != "get" {
-			err := json.Unmarshal(msg, msgOutput)
-			if err != nil {
-				fmt.Println(err)
-			}
+		err := json.Unmarshal(msg, msgOutput)
+		if err != nil {
+			fmt.Println(err)
+		}
 
-			NewTopic(msgOutput.Title, da)
+		if msgOutput.Method == "post" {
+			topicID := NewTopic(msgOutput.Title, da).Id
+			data, _ = json.Marshal(map[string]any{"topic": da.GetTopic(topicID).toFront(da)})
+		} else if msgOutput.Method == "get" {
+			data, _ = json.Marshal(map[string]any{"list": getTopicList(da)})
 		}
 
 		// send postList from topic back to browser
-		data, _ := json.Marshal(getTopicList(da))
 		if err := conn.WriteMessage(msgType, data); err != nil {
 			fmt.Printf("err socket : %s", err)
 			return

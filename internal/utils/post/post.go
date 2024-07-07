@@ -117,8 +117,8 @@ func HandlePostWS(w http.ResponseWriter, r *http.Request, da DataAccess) {
 			if msgOutput.Title != "" {
 				session, _ := utils.GetStore().Get(r, "cookie-name")
 				msgOutput.UserID = session.Values["userId"].(int)
-				postId := da.GetTopic(msgOutput.TopicID).newPost(da, msgOutput)
-				data, _ = json.Marshal(map[string]any{"post": da.GetPost(postId).toFront(da)})
+				postID := da.GetTopic(msgOutput.TopicID).newPost(da, msgOutput)
+				data, _ = json.Marshal(map[string]any{"post": da.GetPost(postID).toFront(da)})
 			}
 		} else if msgOutput.Method == "get" {
 			data, _ = json.Marshal(map[string]any{"list": da.GetTopic(msgOutput.TopicID).GetPosts(da)})
