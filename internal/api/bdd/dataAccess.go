@@ -142,10 +142,10 @@ func (da DataAccess) ListIdPost() []int {
 
 // InsertPost with param pointer of dataBaseUser and struct Post and return the id of the Post
 func (da DataAccess) InsertPost(post Post) int {
-	query := `INSERT INTO posts (title, textContent, imgContent, datePost, idUser, topicId) 
-				VALUES (?, ?, ?, ?, ?, ?) RETURNING id`
+	query := `INSERT INTO posts (id, title, textContent, imgContent, datePost, idUser, topicId) 
+				VALUES (?, ?, ?, ?, ?, ?, ?) RETURNING id`
 	var pk int
-	err := DB.QueryRow(query, post.Title, post.TextContent, post.ImgContent, post.DatePost, post.IdUser, post.TopicId).Scan(&pk)
+	err := DB.QueryRow(query, post.Id, post.Title, post.TextContent, post.ImgContent, post.DatePost, post.IdUser, post.TopicId).Scan(&pk)
 	if err != nil {
 		if errors.Is(err, sql.ErrNoRows) {
 			log.Fatal("No rows found with ID ", pk)

@@ -2,21 +2,7 @@ const output = document.getElementById('commentSection');
 const socketPosts = new WebSocket('ws://localhost:8080/echo/post');
 let imgPost64 = '';
 
-socketPosts.onopen = function () {
-    socketPosts.send(JSON.stringify({
-        method: 'get',
-        topicID: getTopicId(window.location.pathname),
-    }));
-};
-
-socketPosts.onmessage = function (e) {
-    output.innerHTML = ''
-    const postList = e.data !== 'null' ? JSON.parse(e.data) : [];
-    setPosts(postList)
-};
-
-function setPosts(postList) {
-    const userSvg = `<svg class="userIcon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256">
+const userSvg = `<svg class="userIcon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256">
             <g style="stroke: none; stroke-width: 0; stroke-dasharray: none; stroke-linecap: butt; stroke-linejoin: miter; stroke-miterlimit: 10; fill: none; fill-rule: nonzero; opacity: 1;"
                transform="translate(1.4065934065934016 1.4065934065934016) scale(2.81 2.81)">
                 <path d="M 45 90 C 20.187 90 0 69.813 0 45 C 0 20.187 20.187 0 45 0 c 24.813 0 45 20.187 45 45 C 90 69.813 69.813 90 45 90 z M 45 2 C 21.29 2 2 21.29 2 45 c 0 23.71 19.29 43 43 43 c 23.71 0 43 -19.29 43 -43 C 88 21.29 68.71 2 45 2 z"
@@ -30,60 +16,86 @@ function setPosts(postList) {
                       transform=" matrix(1 0 0 1 0 0) " stroke-linecap="round"/>
             </g>
         </svg>`
-    const postRating = `<div class="postRating">
-            <p class="postScore">rating</p>
-            <button class="like" type="button">👍</button>
-            <button class="dislike" type="button">👎</button>
-        </div>`
 
-    if (postList != null)
-        postList.forEach((postData, index) => {
-            const post = document.createElement('div');
-            post.classList.add('post');
-            post.setAttribute('data-ID', `${postData.ID}`)
+socketPosts.onopen = function () {
+    socketPosts.send(JSON.stringify({
+        method: 'get',
+        topicID: getTopicId(window.location.pathname),
+    }));
+};
 
-            const userInfos = document.createElement('div');
-            userInfos.classList.add('user');
-            userInfos.innerHTML += `<h3>${postData.User.Name}</h3>`;
-            userInfos.innerHTML += userSvg;
-            userInfos.innerHTML += `<p>rang</p>`;
-            post.appendChild(userInfos);
+socketPosts.onmessage = function (e) {
+    const data = JSON.parse(e.data)
+    if (data.list) {
+        output.innerHTML = '';
+        setPosts(data.list);
+    }
+    if (data.post) {
+        const index = document.querySelectorAll('.post').length
+        createPost(data.post, index)
+    }
+};
 
-            const messageInfos = document.createElement('div');
-            messageInfos.classList.add('message');
-            const date = new Date(postData.Date);
-            messageInfos.innerHTML += `<div class='postTitle'><h4>${postData.Title}</h4><p>posted on ${date}</p></div>`;
-            messageInfos.innerHTML += `<div>`
-            if (postData.TextContent) {
-                const messageText = document.createElement('p');
-                messageText.textContent = postData.TextContent;
-                messageInfos.appendChild(messageText);
-            }
-            if (postData.ImgContent)
-                messageInfos.innerHTML += `<img src="/static/img/${postData.ImgContent}" alt="post image"/>`
-            messageInfos.innerHTML += `</div>`
+function setPosts(postList) {
+    if (postList != null) postList.forEach(createPost)
+    else console.error('postList not found');
+}
 
-            messageInfos.innerHTML += postRating;
+function createPost(postData, index) {
+    const post = document.createElement('div');
+    post.classList.add('post');
+    post.setAttribute('data-ID', `${postData.ID}`)
 
-            const commentContainer = document.createElement('div');
-            commentContainer.classList.add('comment-container');
+    const userInfos = document.createElement('div');
+    userInfos.classList.add('user');
+    userInfos.innerHTML += `<h3>${postData.User.Name}</h3>`;
+    userInfos.innerHTML += userSvg;
+    userInfos.innerHTML += `<p>rang</p>`;
+    post.appendChild(userInfos);
 
-            const commentButtons = document.createElement('div');
-            commentButtons.classList.add('comment-buttons', 'double-buttons');
-            commentButtons.innerHTML += `<button class="show-comment-button" onclick="showComments(${index})">
+    const messageInfos = document.createElement('div');
+    messageInfos.classList.add('message');
+    const date = new Date(postData.Date);
+    messageInfos.innerHTML += `<div class='postTitle'><h4>${postData.Title}</h4><p>posted on ${date}</p></div>`;
+    messageInfos.innerHTML += `<div>`
+    if (postData.TextContent) {
+        const messageText = document.createElement('p');
+        messageText.textContent = postData.TextContent;
+        messageInfos.appendChild(messageText);
+    }
+    if (postData.ImgContent)
+        messageInfos.innerHTML += `<img src="/static/img/${postData.ImgContent}" alt="post image"/>`
+    messageInfos.innerHTML += `</div>`
+
+    messageInfos.innerHTML += `<form class="postRating">
+                                            <p class="postScore">rating <span class="post-score"></span></p>
+                                            <label>
+                                                <input type="radio" name="like" value="like">👍
+                                            </label>
+                                            <label>
+                                                <input type="radio" name="like" value="dislike">👎
+                                            </label>
+                                        </form>`;
+
+    const commentContainer = document.createElement('div');
+    commentContainer.classList.add('comment-container');
+
+    const commentButtons = document.createElement('div');
+    commentButtons.classList.add('comment-buttons', 'double-buttons');
+    commentButtons.innerHTML += `<button class="show-comment-button" onclick="showComments(${index})">
                                             <pre>Comments (${(postData.Comments) ? postData.Comments.length : 0})</pre>
                                             <svg class="arrow" xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="" viewBox="0 0 16 16">
                                                 <path d="m12.14 8.753-5.482 4.796c-.646.566-1.658.106-1.658-.753V3.204a1 1 0 0 1 1.659-.753l5.48 4.796a1 1 0 0 1 0 1.506z"/>
                                               </svg>
                                         </button>`
-            commentButtons.innerHTML += `<button class="new-comment-button" type="button" onclick="newComment(${index})">New Commentary</button>`;
-            commentContainer.appendChild(commentButtons);
+    commentButtons.innerHTML += `<button class="new-comment-button" type="button" onclick="newComment(${index})">New Commentary</button>`;
+    commentContainer.appendChild(commentButtons);
 
-            const commentContent = document.createElement('div');
-            commentContent.classList.add('comment-content', 'hide');
-            commentContainer.appendChild(commentContent);
+    const commentContent = document.createElement('div');
+    commentContent.classList.add('comment-content', 'hide');
+    commentContainer.appendChild(commentContent);
 
-            commentContainer.innerHTML += `<form class="new-comment-form hide" onsubmit="sendComment(${index})">
+    commentContainer.innerHTML += `<form class="new-comment-form hide" onsubmit="sendComment(${index})">
                                                 <div>
                                                     <input type="file" class="commentImage" onchange="imgCommentUpdate(${index})" accept="image/!*">
                                                     <img class="previewComment" src="" alt="Image Preview" style="display: none;">
@@ -96,26 +108,28 @@ function setPosts(postList) {
                                                 </div>
                                             </form>`
 
-            messageInfos.appendChild(commentContainer)
-            post.appendChild(messageInfos);
-            output.appendChild(post);
-            setCommentContent(index, postData.Comments);
-        });
-    else console.error('postList not found');
+    messageInfos.appendChild(commentContainer)
+    post.appendChild(messageInfos);
+    output.appendChild(post);
+    setCommentContent(index, postData.Comments);
 }
 
 function sendNewPost() {
+    const form = document.getElementById('messageCreation');
     const titleInput = document.getElementById('title');
     const textInput = document.getElementById('textInput');
 
-    socketPosts.send(JSON.stringify({
-        method: 'post',
-        topicID: getTopicId(window.location.pathname),
-        title: titleInput.value,
-        textContent: textInput.value,
-        imgData: imgPost64,
-    }));
-    imgPost64 = '';
+    if (titleInput.value !== '') {
+        socketPosts.send(JSON.stringify({
+            method: 'post',
+            topicID: getTopicId(window.location.pathname),
+            title: titleInput.value,
+            textContent: textInput.value,
+            imgData: imgPost64,
+        }));
+        imgPost64 = '';
+        form.reset()
+    }
 }
 
 document.getElementById('imageInput').addEventListener('change', function (event) {

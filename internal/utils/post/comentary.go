@@ -96,8 +96,7 @@ func HandleCommentaryWS(w http.ResponseWriter, r *http.Request, da DataAccess) {
 			NewCommentary(da, msgOutput.TextContent, msgOutput.ImgData, time.Now(), msgOutput.UserID, msgOutput.PostID)
 		}
 
-		post := da.GetPost(msgOutput.PostID)
-		data, _ := json.Marshal(map[string]any{"index": msgOutput.Index, "postComments": post.getComments(da)})
+		data, _ := json.Marshal(map[string]any{"index": msgOutput.Index, "postComments": da.GetPost(msgOutput.PostID).getComments(da)})
 		if err := conn.WriteMessage(msgType, data); err != nil {
 			fmt.Printf("err socket : %s", err)
 			return

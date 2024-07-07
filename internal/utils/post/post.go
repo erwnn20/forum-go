@@ -25,7 +25,7 @@ type Post struct {
 	TopicId int
 }
 
-func (post *Post) toFront(da DataAccess) (output FrontPost) {
+func (post Post) toFront(da DataAccess) (output FrontPost) {
 	output.ID = post.Id
 	output.Title = post.Title
 	output.TextContent = post.TextContent
@@ -36,7 +36,7 @@ func (post *Post) toFront(da DataAccess) (output FrontPost) {
 	return
 }
 
-func (post *Post) getComments(da DataAccess) (output []FrontCommentary) {
+func (post Post) getComments(da DataAccess) (output []FrontCommentary) {
 	for _, commentId := range da.ListIdCommentary() {
 		comment := da.GetCommentary(commentId)
 		if comment.IdPost == post.Id {
@@ -99,6 +99,7 @@ func HandlePostWS(w http.ResponseWriter, r *http.Request, da DataAccess) {
 	}
 	conn, _ := upgrader.Upgrade(w, r, nil)
 
+	var data []byte
 	var msgOutput = new(WsPostMessage)
 
 	for {
@@ -116,12 +117,14 @@ func HandlePostWS(w http.ResponseWriter, r *http.Request, da DataAccess) {
 			if msgOutput.Title != "" {
 				session, _ := utils.GetStore().Get(r, "cookie-name")
 				msgOutput.UserID = session.Values["userId"].(int)
-				da.GetTopic(msgOutput.TopicID).newPost(da, msgOutput)
+				postId := da.GetTopic(msgOutput.TopicID).newPost(da, msgOutput)
+				data, _ = json.Marshal(map[string]any{"post": da.GetPost(postId).toFront(da)})
 			}
+		} else if msgOutput.Method == "get" {
+			data, _ = json.Marshal(map[string]any{"list": da.GetTopic(msgOutput.TopicID).GetPosts(da)})
 		}
 
 		// send postList from topic back to browser
-		data, _ := json.Marshal(da.GetTopic(msgOutput.TopicID).GetPosts(da))
 		if err := conn.WriteMessage(msgType, data); err != nil {
 			fmt.Printf("err socket : %s", err)
 			return
