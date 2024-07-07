@@ -86,9 +86,11 @@ func StartServer() {
 		http.ServeFile(w, r, "web/templates/topic.html")
 	})
 
+	rateLimitedMux := utils.RateLimiter(mux)
+
 	server := &http.Server{
 		Addr:    ":443",
-		Handler: mux,
+		Handler: rateLimitedMux,
 		TLSConfig: &tls.Config{
 			MinVersion: tls.VersionTLS12,
 			CipherSuites: []uint16{
