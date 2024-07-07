@@ -1,12 +1,5 @@
 const socketReaction = new WebSocket("ws://localhost:8080/echo/reaction");
 
-socketReaction.onopen = function () {
-    socketReaction.send(JSON.stringify({
-        method: 'get',
-        topicID: getTopicId(window.location.pathname),
-    }));
-}
-
 socketReaction.onmessage = function (e) {
     const data = JSON.parse(e.data);
     if (data.list) {
@@ -16,6 +9,14 @@ socketReaction.onmessage = function (e) {
         postScore.innerText = data.postLike;
     }
 };
+
+async function getReactions() {
+    await waitForSocketConnection(socketReaction)
+    socketReaction.send(JSON.stringify({
+        method: 'get',
+        topicID: getTopicId(window.location.pathname),
+    }));
+}
 
 function sendLike(index) {
     const postID = parseInt(document.querySelectorAll('.post')[index].getAttribute('data-ID'))
@@ -54,9 +55,30 @@ function setCheckedLike(data) {
     };
     const likeForms = document.querySelectorAll('.postRating');
     likeForms.forEach((likeForm, index) => {
-        const likeValue = likeValues[data[index].Like];
-        if (likeValue) {
-            likeForm.querySelector(`input[name="like-${index}"][value="${likeValue}"]`).checked = true;
-        }
+        const postID = parseInt(document.querySelectorAll('.post')[index].getAttribute('data-ID'))
+
+        let likeValue
+        if (data[postID]) likeValue = likeValues[data[postID].Like];
+        if (likeValue)  likeForm.querySelector(`input[name="like-${index}"][value="${likeValue}"]`).checked = true;
+    });
+}
+
+function waitForSocketConnection(socket) {
+    return new Promise((resolve, reject) => {
+        const maxRetries = 10;
+        let retries = 0;
+
+        const checkConnection = () => {
+            if (socket.readyState === WebSocket.OPEN) {
+                resolve();
+            } else if (retries < maxRetries) {
+                retries++;
+                setTimeout(checkConnection, 50); // Check again in 100ms
+            } else {
+                reject(new Error("Failed to connect to WebSocket."));
+            }
+        };
+
+        checkConnection();
     });
 }

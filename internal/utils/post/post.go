@@ -47,6 +47,35 @@ func (post Post) getComments(da DataAccess) (output []FrontCommentary) {
 	return
 }
 
+func (post Post) getReactions(da DataAccess) (output []FrontReaction) {
+	for _, reactionId := range da.ListIdReaction() {
+		reaction := da.GetReactionByID(reactionId)
+		if reaction.IdPost == post.Id {
+			output = append(output, reaction.toFront(da))
+		}
+	}
+	return
+}
+
+func (post Post) userIn(da DataAccess, userID int) bool {
+	if post.IdUser == userID {
+		return true
+	}
+
+	for _, comment := range post.getComments(da) {
+		if comment.User.Id == userID {
+			return true
+		}
+	}
+
+	for _, reaction := range post.getReactions(da) {
+		if reaction.User.Id == userID {
+			return true
+		}
+	}
+	return false
+}
+
 func (post Post) getLikeRatio(da DataAccess) (output int) {
 	for _, reactionId := range da.ListIdReaction() {
 		reaction := da.GetReactionByID(reactionId)
@@ -124,16 +153,18 @@ func HandlePostWS(w http.ResponseWriter, r *http.Request, da DataAccess) {
 		if err != nil {
 			fmt.Println(err)
 		}
+		session, _ := utils.GetStore().Get(r, "cookie-name")
+		msgOutput.UserID = session.Values["userId"].(int)
 
 		if msgOutput.Method == "post" {
 			if msgOutput.Title != "" {
-				session, _ := utils.GetStore().Get(r, "cookie-name")
-				msgOutput.UserID = session.Values["userId"].(int)
 				postID := da.GetTopic(msgOutput.TopicID).newPost(da, msgOutput)
 				data, _ = json.Marshal(map[string]any{"post": da.GetPost(postID).toFront(da)})
 			}
 		} else if msgOutput.Method == "get" {
 			data, _ = json.Marshal(map[string]any{"list": da.GetTopic(msgOutput.TopicID).GetPosts(da)})
+		} else if msgOutput.Method == "filter" {
+			data, _ = json.Marshal(map[string]any{"list": da.GetTopic(msgOutput.TopicID).GetUserPosts(da, msgOutput.UserID)})
 		}
 
 		// send postList from topic back to browser

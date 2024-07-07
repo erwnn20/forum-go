@@ -27,6 +27,17 @@ func (topic Topic) GetPosts(da DataAccess) (output []FrontPost) {
 	}
 	return
 }
+
+func (topic Topic) GetUserPosts(da DataAccess, userID int) (output []FrontPost) {
+	for _, postId := range da.ListIdPost() {
+		postLocal := da.GetPost(postId)
+		if postLocal.TopicId == topic.Id && postLocal.userIn(da, userID) {
+			output = append(output, postLocal.toFront(da))
+		}
+	}
+	return
+}
+
 func (topic Topic) toFront(da DataAccess) (output FrontTopic) {
 	output.ID = topic.Id
 	output.Title = topic.Title

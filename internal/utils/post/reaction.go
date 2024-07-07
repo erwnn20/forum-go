@@ -24,10 +24,11 @@ type Reaction struct {
 	IdUser int
 }
 
-func (reaction Reaction) toFront() (output FrontReaction) {
+func (reaction Reaction) toFront(da DataAccess) (output FrontReaction) {
 	output.ID = reaction.Id
 	output.Like = reaction.LikeOrDislike
 	output.ReactionContent = reaction.ReactionContent
+	output.User = da.GetUser(reaction.IdUser)
 	return
 }
 
@@ -35,6 +36,7 @@ type FrontReaction struct {
 	ID              int
 	Like            int
 	ReactionContent string
+	User            User
 }
 
 func NewReaction(da DataAccess, likeOrDislike int, reactionContent string, idPost int, idUser int) *Reaction {
@@ -61,13 +63,13 @@ func SetReaction(postID int, userID int, valueLike string, da DataAccess) {
 	}
 }
 
-func GetTopicReaction(da DataAccess, topicID int, userID int) (output []FrontReaction) {
+func GetTopicReaction(da DataAccess, topicID int, userID int) (output map[int]FrontReaction) {
+	output = make(map[int]FrontReaction)
 	for _, post := range da.GetTopic(topicID).GetPosts(da) {
 		reactionID, _ := da.GetReaction(post.ID, userID)
 		if reactionID != -1 {
-			output = append(output, da.GetReactionByID(reactionID).toFront())
-		} else {
-			output = append(output, Reaction{Id: -1, LikeOrDislike: 0, ReactionContent: "", IdPost: post.ID, IdUser: userID}.toFront())
+			reaction := da.GetReactionByID(reactionID)
+			output[reaction.IdPost] = reaction.toFront(da)
 		}
 	}
 	return
@@ -112,7 +114,6 @@ func HandleReactionWS(w http.ResponseWriter, r *http.Request, da DataAccess) {
 			SetReaction(msgOutput.PostID, msgOutput.UserID, msgOutput.Value, da)
 			data, _ = json.Marshal(map[string]any{"index": msgOutput.Index, "postLike": da.GetPost(msgOutput.PostID).getLikeRatio(da)})
 		} else if msgOutput.Method == "get" {
-
 			data, _ = json.Marshal(map[string]any{"list": GetTopicReaction(da, msgOutput.TopicID, msgOutput.UserID)})
 		}
 

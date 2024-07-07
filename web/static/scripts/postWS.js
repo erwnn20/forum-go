@@ -18,17 +18,14 @@ const userSvg = `<svg class="userIcon" xmlns="http://www.w3.org/2000/svg" viewBo
         </svg>`
 
 socketPosts.onopen = function () {
-    socketPosts.send(JSON.stringify({
-        method: 'get',
-        topicID: getTopicId(window.location.pathname),
-    }));
+    allPost();
 };
 
-socketPosts.onmessage = function (e) {
+socketPosts.onmessage = async function (e) {
     const data = JSON.parse(e.data)
     if (data.list) {
         output.innerHTML = '';
-        setPosts(data.list);
+        await setPosts(data.list);
     }
     if (data.post) {
         const index = document.querySelectorAll('.post').length
@@ -36,9 +33,11 @@ socketPosts.onmessage = function (e) {
     }
 };
 
-function setPosts(postList) {
-    if (postList != null) postList.forEach(createPost)
-    else console.error('postList not found');
+async function setPosts(postList) {
+    if (postList != null) {
+        postList.forEach(createPost)
+        await getReactions()
+    } else console.error('postList not found');
 }
 
 function createPost(postData, index) {
@@ -170,4 +169,26 @@ function getTopicId(str) {
     if (isNaN(number)) return -1
 
     return number;
+}
+
+function filterPost() {
+    const button = document.getElementById('filter-button');
+    button.innerText = 'All';
+    button.setAttribute('onclick', 'allPost()');
+
+    socketPosts.send(JSON.stringify({
+        method: 'filter',
+        topicID: getTopicId(window.location.pathname),
+    }));
+}
+
+function allPost() {
+    const button = document.getElementById('filter-button');
+    button.innerText = 'Filter User';
+    button.setAttribute('onclick', 'filterPost()');
+
+    socketPosts.send(JSON.stringify({
+        method: 'get',
+        topicID: getTopicId(window.location.pathname),
+    }));
 }

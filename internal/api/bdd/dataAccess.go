@@ -10,11 +10,11 @@ type DataAccess struct{}
 
 // GetUser with param pointer of dataBaseUser and id and return a Struct User
 func (da DataAccess) GetUser(id int) User {
-	query := `SELECT name, email, dateCreateAccount, imagePp, authority   FROM users WHERE id = ?`
+	query := `SELECT id, name, email, dateCreateAccount, imagePp, authority   FROM users WHERE id = ?`
 	row := DB.QueryRow(query, id)
 
 	var user User
-	err := row.Scan(&user.Name, &user.Email, &user.DateCreateAccount, &user.ImagePp, &user.Authority)
+	err := row.Scan(&user.Id, &user.Name, &user.Email, &user.DateCreateAccount, &user.ImagePp, &user.Authority)
 	if err != nil {
 		log.Fatal(err)
 	}
