@@ -63,6 +63,7 @@ func imgSaveCommentary(commentaryID int, imgData64 string) (imgPath string) {
 // WS
 
 type WsCommentaryMessage struct {
+	Index       int    `json:"index"`
 	PostID      int    `json:"postID"`
 	UserID      int    `json:"userID"`
 	TextContent string `json:"textContent"`
@@ -79,7 +80,7 @@ func HandleCommentaryWS(w http.ResponseWriter, r *http.Request, da DataAccess) {
 	var msgOutput = new(WsCommentaryMessage)
 
 	for {
-		_, msg, errMsg := conn.ReadMessage()
+		msgType, msg, errMsg := conn.ReadMessage()
 		if errMsg != nil {
 			return
 		}
@@ -93,6 +94,13 @@ func HandleCommentaryWS(w http.ResponseWriter, r *http.Request, da DataAccess) {
 			session, _ := utils.GetStore().Get(r, "cookie-name")
 			msgOutput.UserID = session.Values["userId"].(int)
 			NewCommentary(da, msgOutput.TextContent, msgOutput.ImgData, time.Now(), msgOutput.UserID, msgOutput.PostID)
+		}
+
+		post := da.GetPost(msgOutput.PostID)
+		data, _ := json.Marshal(map[string]any{"index": msgOutput.Index, "postComments": post.getComments(da)})
+		if err := conn.WriteMessage(msgType, data); err != nil {
+			fmt.Printf("err socket : %s", err)
+			return
 		}
 	}
 }

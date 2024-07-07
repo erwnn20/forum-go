@@ -70,7 +70,7 @@ function setPosts(postList) {
 
             const commentButtons = document.createElement('div');
             commentButtons.classList.add('comment-buttons', 'double-buttons');
-            commentButtons.innerHTML += `<button class="show-comment-button" onclick="toggleComment(${index})">
+            commentButtons.innerHTML += `<button class="show-comment-button" onclick="showComments(${index})">
                                             <pre>Comments (${(postData.Comments) ? postData.Comments.length : 0})</pre>
                                             <svg class="arrow" xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="" viewBox="0 0 16 16">
                                                 <path d="m12.14 8.753-5.482 4.796c-.646.566-1.658.106-1.658-.753V3.204a1 1 0 0 1 1.659-.753l5.48 4.796a1 1 0 0 1 0 1.506z"/>
@@ -81,17 +81,6 @@ function setPosts(postList) {
 
             const commentContent = document.createElement('div');
             commentContent.classList.add('comment-content', 'hide');
-            if (postData.Comments)
-                postData.Comments.forEach((commentData) => {
-                    const comment = document.createElement('div');
-                    const dateComment = new Date(commentData.Date);
-                    comment.innerHTML += `<div class="postTitle"><h4>${commentData.User.Name}</h4><p>posted on ${dateComment}</p></div>`;
-                    if (commentData.TextContent)
-                        comment.innerHTML += `<p>${commentData.TextContent}</p>`;
-                    if (commentData.ImgContent)
-                        comment.innerHTML += `<img src="/static/img/${commentData.ImgContent}" alt="comment image">`;
-                    commentContent.appendChild(comment);
-                });
             commentContainer.appendChild(commentContent);
 
             commentContainer.innerHTML += `<form class="new-comment-form hide" onsubmit="sendComment(${index})">
@@ -102,15 +91,15 @@ function setPosts(postList) {
                                                 </div>
                                                 <input class="commentInput" type="text" />
                                                 <div class="double-buttons">
-                                                    <button type="submit">Send</button>
+                                                    <button type="button" onclick="sendComment(${index})">Send</button>
                                                     <button type="button" onclick="resetNewComment(${index})">Cancel</button>
                                                 </div>
                                             </form>`
 
             messageInfos.appendChild(commentContainer)
             post.appendChild(messageInfos);
-
             output.appendChild(post);
+            setCommentContent(index, postData.Comments);
         });
     else console.error('postList not found');
 }
