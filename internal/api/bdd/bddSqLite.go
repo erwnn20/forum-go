@@ -105,6 +105,12 @@ func Test() {
 
 	DB = Connect()
 
+	by, err := GetReactionIdBy(1, 2)
+	if err != nil {
+		return
+	}
+	fmt.Println(by)
+
 	DisConnect(DB)
 
 }
@@ -739,8 +745,3 @@ func DeleteTopicValue(topicId int) error {
 	}
 	return nil
 }
-
-//b2ffe8bfad82a21690198cf50c416dda0ef5015d51eed056e1ec80d297314bbf
-//docker exec -ti pg-container psql -U postgres
-//\c bdd
-// \dt
