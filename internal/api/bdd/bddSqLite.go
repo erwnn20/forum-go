@@ -64,19 +64,20 @@ type Commentary struct {
 var FilePath, _ = filepath.Abs("")
 var DB *sql.DB
 
-// HidePassWord crypt the passWord
-func HidePassWord(password string) string {
+// HidePassword crypt the passWord
+func HidePassword(password string) string {
 	passWordInByte := []byte(password)
-
 	hashedPassword, err := bcrypt.GenerateFromPassword(passWordInByte, bcrypt.DefaultCost)
 	if err != nil {
 		panic(err)
 	}
-
-	// Comparing the password with the hash
-	err = bcrypt.CompareHashAndPassword(hashedPassword, passWordInByte)
-	//fmt.Println(err) // nil means it is a match
 	return string(hashedPassword)
+}
+
+// CheckPassword compares a hashed password with a plain-text password and returns true if the passwords are the same.
+func CheckPassword(hashedPassword, password string) bool {
+	err := bcrypt.CompareHashAndPassword([]byte(hashedPassword), []byte(password))
+	return err == nil
 }
 
 // Connect the dataBase and return the pointer of the dataBase
@@ -105,11 +106,13 @@ func Test() {
 
 	DB = Connect()
 
-	by, err := GetReactionIdBy(1, 2)
-	if err != nil {
-		return
-	}
-	fmt.Println(by)
+	password := "password"
+	hashedPassword := HidePassword(password)
+
+	fmt.Println("Hashed Password:", hashedPassword)
+
+	match := CheckPassword(hashedPassword, password)
+	fmt.Println("Password Match:", match)
 
 	DisConnect(DB)
 
