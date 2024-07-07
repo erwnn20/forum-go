@@ -12,6 +12,7 @@ import (
 	"time"
 )
 
+// User struct
 type User struct {
 	Id                int
 	Name              string
@@ -23,6 +24,7 @@ type User struct {
 	ConnexionDate     time.Time
 }
 
+// Post struct
 type Post struct {
 	Id          int
 	Title       string
@@ -33,12 +35,14 @@ type Post struct {
 	TopicId     int
 }
 
+// Topic struct
 type Topic struct {
 	Id      int
 	Title   string
 	TopicId int
 }
 
+// Reaction struct
 type Reaction struct {
 	Id              int
 	LikeOrDislike   int
@@ -47,6 +51,7 @@ type Reaction struct {
 	IdUser          int
 }
 
+// Commentary struct
 type Commentary struct {
 	Id                int
 	DateCommentary    time.Time
@@ -104,6 +109,14 @@ func Test() {
 
 }
 
+func DeleteTable(db *sql.DB) {
+	query := `DROP TABLE IF EXISTS users;`
+	_, err := DB.Exec(query)
+	if err != nil {
+		log.Fatal(err)
+	}
+}
+
 // CreateTable create every table
 func CreateTable() {
 	CreateTableUser()
@@ -125,14 +138,6 @@ func CreateTableUser() {
 		authority INTEGER DEFAULT 1,
 		connexionDate DATE
 	);`
-	_, err := DB.Exec(query)
-	if err != nil {
-		log.Fatal(err)
-	}
-}
-
-func DeleteTable(db *sql.DB) {
-	query := `DROP TABLE IF EXISTS users;`
 	_, err := DB.Exec(query)
 	if err != nil {
 		log.Fatal(err)
@@ -633,6 +638,22 @@ func ListIdReaction() []int {
 	return reactionsId
 }
 
+// GetReactionIdBy takes int idPost and int idUser and returns an int reaction id
+func GetReactionIdBy(idPost int, idUser int) (int, error) {
+	query := `SELECT id FROM reactions WHERE idPost = ? AND idUser = ?`
+	row := DB.QueryRow(query, idPost, idUser)
+
+	var id int
+	err := row.Scan(&id)
+	if err != nil {
+		if errors.Is(err, sql.ErrNoRows) {
+			return 0, fmt.Errorf("no reaction found for idPost %d and idUser %d", idPost, idUser)
+		}
+		return 0, err
+	}
+	return id, nil
+}
+
 // GenerateNameUser generate a name for connexion
 func GenerateNameUser() {
 	name := "user" + strconv.Itoa(len(ListIdUser())+1)
@@ -723,5 +744,3 @@ func DeleteTopicValue(topicId int) error {
 //docker exec -ti pg-container psql -U postgres
 //\c bdd
 // \dt
-
-// supp reactions, commentaries
