@@ -16,13 +16,7 @@ type User = post.User
 type Topic = post.Topic
 type Post = post.Post
 type Commentary = post.Commentary
-type Reaction struct {
-	Id              int
-	LikeOrDislike   int
-	ReactionContent string
-	IdPost          int
-	IdUser          int
-}
+type Reaction = post.Reaction
 
 var FilePath, _ = filepath.Abs("")
 var DB *sql.DB

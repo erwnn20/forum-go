@@ -209,8 +209,8 @@ func (da DataAccess) InsertCommentary(commentary Commentary) int {
 	return pk
 }
 
-// GetReaction take int id and return a Struct Reaction
-func (da DataAccess) GetReaction(id int) Reaction {
+// GetReactionByID take int id and return a Struct Reaction
+func (da DataAccess) GetReactionByID(id int) Reaction {
 	query := `SELECT id, likeOrDislike, reactionContent, idPost, idUser FROM reactions WHERE id = ?`
 	row := DB.QueryRow(query, id)
 
@@ -220,6 +220,19 @@ func (da DataAccess) GetReaction(id int) Reaction {
 		log.Fatal(err)
 	}
 	return reaction
+}
+
+// GetReaction takes int idPost and int idUser and returns an int reaction id
+func (da DataAccess) GetReaction(idPost int, idUser int) (int, error) {
+	query := `SELECT id FROM reactions WHERE idPost = ? AND idUser = ?`
+	row := DB.QueryRow(query, idPost, idUser)
+
+	var id int
+	err := row.Scan(&id)
+	if err != nil {
+		return -1, err
+	}
+	return id, nil
 }
 
 // ListIdReaction returns a slice of Reaction IDs
@@ -246,10 +259,10 @@ func (da DataAccess) ListIdReaction() []int {
 
 // InsertReaction with param pointer of dataBaseUser and struct Reaction and return the id of the Reaction
 func (da DataAccess) InsertReaction(reaction Reaction) int {
-	query := `INSERT INTO reactions (likeOrDislike, reactionContent, idPost, IdUser) 
-				VALUES (?, ?, ?, ?) RETURNING id`
+	query := `INSERT INTO reactions (id, likeOrDislike, reactionContent, idPost, IdUser) 
+				VALUES (?, ?, ?, ?, ?) RETURNING id`
 	var pk int
-	err := DB.QueryRow(query, reaction.LikeOrDislike, reaction.ReactionContent, reaction.IdPost, reaction.IdUser).Scan(&pk)
+	err := DB.QueryRow(query, reaction.Id, reaction.LikeOrDislike, reaction.ReactionContent, reaction.IdPost, reaction.IdUser).Scan(&pk)
 	if err != nil {
 		if errors.Is(err, sql.ErrNoRows) {
 			log.Fatal("No rows found with ID ", pk)
@@ -257,4 +270,14 @@ func (da DataAccess) InsertReaction(reaction Reaction) int {
 		log.Fatal(err)
 	}
 	return pk
+}
+
+// UpdateReaction take a Reaction and update Reaction in the database based on its ID
+func (da DataAccess) UpdateReaction(reaction Reaction) error {
+	query := `UPDATE reactions SET likeOrDislike = ?, reactionContent = ? WHERE id = ?`
+	_, err := DB.Exec(query, reaction.LikeOrDislike, reaction.ReactionContent, reaction.Id)
+	if err != nil {
+		return err
+	}
+	return nil
 }

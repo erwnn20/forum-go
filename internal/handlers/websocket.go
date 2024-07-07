@@ -20,6 +20,9 @@ func HandleWS(w http.ResponseWriter, r *http.Request) {
 	case "/commentary":
 		post.HandleCommentaryWS(w, r, da)
 		break
+	case "/reaction":
+		post.HandleReactionWS(w, r, da)
+		break
 	default:
 		http.NotFound(w, r)
 	}

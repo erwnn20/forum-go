@@ -30,6 +30,7 @@ func (post Post) toFront(da DataAccess) (output FrontPost) {
 	output.Title = post.Title
 	output.TextContent = post.TextContent
 	output.ImgContent = post.ImgContent
+	output.LikeRatio = post.getLikeRatio(da)
 	output.Date = post.DatePost
 	output.User = da.GetUser(post.IdUser)
 	output.Comments = post.getComments(da)
@@ -46,11 +47,22 @@ func (post Post) getComments(da DataAccess) (output []FrontCommentary) {
 	return
 }
 
+func (post Post) getLikeRatio(da DataAccess) (output int) {
+	for _, reactionId := range da.ListIdReaction() {
+		reaction := da.GetReactionByID(reactionId)
+		if reaction.IdPost == post.Id {
+			output += reaction.LikeOrDislike
+		}
+	}
+	return
+}
+
 type FrontPost struct {
 	ID          int
 	Title       string
 	TextContent string
 	ImgContent  string
+	LikeRatio   int
 	Date        time.Time
 	User        User
 	Comments    []FrontCommentary

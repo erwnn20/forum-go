@@ -15,7 +15,10 @@ type DataAccess interface {
 	GetCommentary(id int) Commentary
 	ListIdCommentary() []int
 	InsertCommentary(commentary Commentary) int
-	GetReaction(id int) Reaction
+
+	GetReactionByID(id int) Reaction
+	GetReaction(idPost int, idUser int) (int, error)
 	ListIdReaction() []int
 	InsertReaction(reaction Reaction) int
+	UpdateReaction(reaction Reaction) error
 }

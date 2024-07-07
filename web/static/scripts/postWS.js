@@ -68,14 +68,14 @@ function createPost(postData, index) {
     messageInfos.innerHTML += `</div>`
 
     messageInfos.innerHTML += `<form class="postRating">
-                                            <p class="postScore">rating <span class="post-score"></span></p>
-                                            <label>
-                                                <input type="radio" name="like" value="like">👍
-                                            </label>
-                                            <label>
-                                                <input type="radio" name="like" value="dislike">👎
-                                            </label>
-                                        </form>`;
+                                    <p class="postScore">rating <span class="post-score">${postData.LikeRatio}</span></p>
+                                    <label>
+                                        <input type="radio" name="like-${index}" value="like">👍
+                                    </label>
+                                    <label>
+                                        <input type="radio" name="like-${index}" value="dislike">👎
+                                    </label>
+                                </form>`;
 
     const commentContainer = document.createElement('div');
     commentContainer.classList.add('comment-container');
@@ -112,6 +112,7 @@ function createPost(postData, index) {
     post.appendChild(messageInfos);
     output.appendChild(post);
     setCommentContent(index, postData.Comments);
+    updateRatio();
 }
 
 function sendNewPost() {
