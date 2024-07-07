@@ -65,6 +65,7 @@ func StartServer() {
 	mux.HandleFunc("/signup", handlers.SignupHandler)
 	mux.HandleFunc("/signin", handlers.SigninHandler)
 	mux.HandleFunc("/logout", handlers.LogoutHandler)
+	mux.HandleFunc("/error", handlers.ErrorHandler)
 
 	mux.HandleFunc("/auth/oauth", app.OAuthHandler)
 	mux.HandleFunc("/auth/callback", app.OAuthCallbackHandler)
