@@ -148,22 +148,22 @@ func (msg *WsPostMessage) getData(da DataAccess) ([]byte, error) {
 			if msg.UserID != -1 {
 				if msg.Title != "" {
 					postID := topic.newPost(da, msg.Title, msg.TextContent, msg.ImgData, msg.UserID)
-					return json.Marshal(map[string]any{"post": da.GetPost(postID).toFront(da)})
+					return json.Marshal(map[string]any{"post": da.GetPost(postID).toFront(da), "userID": msg.UserID})
 				}
 			} else {
 				return json.Marshal(map[string]any{"err": "post"})
 			}
 		case "filter":
 			if msg.UserID != -1 {
-				return json.Marshal(map[string]any{"list": topic.GetUserPosts(da, msg.UserID)})
+				return json.Marshal(map[string]any{"list": topic.GetUserPosts(da, msg.UserID), "userID": msg.UserID})
 			} else {
-				return json.Marshal(map[string]any{"err": "filter"})
+				return json.Marshal(map[string]any{"err": "filter", "userID": msg.UserID})
 			}
 		case "errUser":
-			return json.Marshal(map[string]any{"err": "user"})
+			return json.Marshal(map[string]any{"err": "user", "userID": msg.UserID})
 
 		default:
-			return json.Marshal(map[string]any{"err": true})
+			return json.Marshal(map[string]any{"err": true, "userID": msg.UserID})
 		}
 	}
 }

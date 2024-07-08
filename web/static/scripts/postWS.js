@@ -31,7 +31,7 @@ socketPosts.onmessage = async function (e) {
     }
     if (data.post) {
         const index = document.querySelectorAll('.post').length;
-        createPost(data.post, index);
+        createPost(data.post, index, data.user !== -1);
     }
     if (data.err) {
         switch (data.err) {
@@ -47,14 +47,14 @@ socketPosts.onmessage = async function (e) {
     }
 };
 
-async function setPosts(postList) {
+async function setPosts(postList, user) {
     if (postList != null) {
-        postList.forEach(createPost)
+        postList.forEach((postData, index) => {createPost(postData, index, user)})
         await getReactions()
     } else console.error('postList not found');
 }
 
-function createPost(postData, index) {
+function createPost(postData, index, user) {
     const post = document.createElement('div');
     post.classList.add('post');
     post.setAttribute('data-ID', `${postData.ID}`)
@@ -83,10 +83,10 @@ function createPost(postData, index) {
     messageInfos.innerHTML += `<form class="postRating">
                                     <p class="postScore">rating : <span class="post-score">${postData.LikeRatio}</span></p>
                                     <label>
-                                        <input type="radio" name="like-${index}" value="like">👍
+                                        <input type="radio" name="like-${index}" value="like" ${!user ? "disabled" : ""}>👍
                                     </label>
                                     <label>
-                                        <input type="radio" name="like-${index}" value="dislike">👎
+                                        <input type="radio" name="like-${index}" value="dislike" ${!user ? "disabled" : ""}>👎
                                     </label>
                                 </form>`;
 
@@ -96,12 +96,12 @@ function createPost(postData, index) {
     const commentButtons = document.createElement('div');
     commentButtons.classList.add('comment-buttons', 'double-buttons');
     commentButtons.innerHTML += `<button class="show-comment-button button" onclick="showComments(${index})">
-                                            <p>Comments (${(postData.Comments) ? postData.Comments.length : 0})</p>
-                                            <svg class="arrow" xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="white" viewBox="0 0 16 16">
-                                                <path d="m12.14 8.753-5.482 4.796c-.646.566-1.658.106-1.658-.753V3.204a1 1 0 0 1 1.659-.753l5.48 4.796a1 1 0 0 1 0 1.506z"/>
-                                              </svg>
-                                        </button>`
-    commentButtons.innerHTML += `<button class="new-comment-button button" type="button" onclick="newComment(${index})">New Commentary</button>`;
+                                        <p>Comments (${(postData.Comments) ? postData.Comments.length : 0})</p>
+                                        <svg class="arrow" xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="white" viewBox="0 0 16 16">
+                                            <path d="m12.14 8.753-5.482 4.796c-.646.566-1.658.106-1.658-.753V3.204a1 1 0 0 1 1.659-.753l5.48 4.796a1 1 0 0 1 0 1.506z"/>
+                                          </svg>
+                                    </button>`
+    commentButtons.innerHTML += `<button class="new-comment-button button" type="button" onclick="newComment(${index})" ${!user ? "disabled" : ""}>New Commentary</button>`;
     commentContainer.appendChild(commentButtons);
 
     const commentContent = document.createElement('div');

@@ -77,6 +77,7 @@ func HandleCommentaryWS(w http.ResponseWriter, r *http.Request, da DataAccess) {
 	}
 	conn, _ := upgrader.Upgrade(w, r, nil)
 
+	var data []byte
 	var msgOutput = new(WsCommentaryMessage)
 
 	for {
@@ -90,13 +91,17 @@ func HandleCommentaryWS(w http.ResponseWriter, r *http.Request, da DataAccess) {
 			fmt.Println(err)
 		}
 
-		if msgOutput.TextContent != "" || msgOutput.ImgData != "" {
-			session, _ := utils.GetStore().Get(r, "cookie-name")
+		msgOutput.UserID = -1
+		session, _ := utils.GetStore().Get(r, "cookie-name")
+		if session.Values["userId"] != nil {
 			msgOutput.UserID = session.Values["userId"].(int)
+		}
+
+		if msgOutput.UserID != -1 && (msgOutput.TextContent != "" || msgOutput.ImgData != "") {
 			NewCommentary(da, msgOutput.TextContent, msgOutput.ImgData, time.Now(), msgOutput.UserID, msgOutput.PostID)
 		}
 
-		data, _ := json.Marshal(map[string]any{"index": msgOutput.Index, "postComments": da.GetPost(msgOutput.PostID).getComments(da)})
+		data, _ = json.Marshal(map[string]any{"index": msgOutput.Index, "postComments": da.GetPost(msgOutput.PostID).getComments(da)})
 		if err := conn.WriteMessage(msgType, data); err != nil {
 			fmt.Printf("err socket : %s", err)
 			return

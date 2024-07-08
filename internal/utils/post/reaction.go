@@ -107,14 +107,21 @@ func HandleReactionWS(w http.ResponseWriter, r *http.Request, da DataAccess) {
 			fmt.Println(err)
 		}
 
+		msgOutput.UserID = -1
 		session, _ := utils.GetStore().Get(r, "cookie-name")
-		msgOutput.UserID = session.Values["userId"].(int)
+		if session.Values["userId"] != nil {
+			msgOutput.UserID = session.Values["userId"].(int)
+		}
 
-		if msgOutput.Method == "post" {
-			SetReaction(msgOutput.PostID, msgOutput.UserID, msgOutput.Value, da)
-			data, _ = json.Marshal(map[string]any{"index": msgOutput.Index, "postLike": da.GetPost(msgOutput.PostID).getLikeRatio(da)})
-		} else if msgOutput.Method == "get" {
-			data, _ = json.Marshal(map[string]any{"list": GetTopicReaction(da, msgOutput.TopicID, msgOutput.UserID)})
+		if msgOutput.UserID != -1 {
+			if msgOutput.Method == "post" {
+				SetReaction(msgOutput.PostID, msgOutput.UserID, msgOutput.Value, da)
+				data, _ = json.Marshal(map[string]any{"index": msgOutput.Index, "postLike": da.GetPost(msgOutput.PostID).getLikeRatio(da)})
+			} else if msgOutput.Method == "get" {
+				data, _ = json.Marshal(map[string]any{"list": GetTopicReaction(da, msgOutput.TopicID, msgOutput.UserID)})
+			}
+		} else {
+			data, _ = json.Marshal(map[string]any{"err": "user"})
 		}
 
 		if err := conn.WriteMessage(msgType, data); err != nil {

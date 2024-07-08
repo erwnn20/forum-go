@@ -69,7 +69,13 @@ button:hover {
     border-radius: 3px;
 }
 
-.button p, 
+.button:disabled {
+    background-color: #A9A9A9;
+    color: #FFFFFF;
+    opacity: 0.6;
+}
+
+.button p,
 .button pre {
     margin: 0;
 }
