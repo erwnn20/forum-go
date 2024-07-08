@@ -16,7 +16,7 @@ func (da DataAccess) GetUser(id int) User {
 	var user User
 	err := row.Scan(&user.Id, &user.Name, &user.Email, &user.DateCreateAccount, &user.ImagePp, &user.Authority)
 	if err != nil {
-		log.Fatal(err)
+		log.Fatal("GetUser : ", err)
 	}
 	return user
 }
@@ -26,7 +26,7 @@ func (da DataAccess) ListIdUser() []int {
 	query := `SELECT id FROM users`
 	rows, err := DB.Query(query)
 	if err != nil {
-		log.Fatal(err)
+		log.Fatal("ListIdUser (1) : ", err)
 	}
 
 	var userId []int
@@ -35,13 +35,13 @@ func (da DataAccess) ListIdUser() []int {
 		var id int
 		err := rows.Scan(&id)
 		if err != nil {
-			log.Fatal(err)
+			log.Fatal("ListIdUser (2) : ", err)
 		}
 		userId = append(userId, id)
 	}
 
 	if err := rows.Err(); err != nil {
-		log.Fatal(err)
+		log.Fatal("ListIdUser (3) : ", err)
 	}
 
 	return userId
@@ -55,7 +55,7 @@ func (da DataAccess) GetTopic(id int) Topic {
 	var topic Topic
 	err := row.Scan(&topic.Id, &topic.Title, &topic.TopicId)
 	if err != nil {
-		log.Fatal(err)
+		return Topic{Id: -1}
 	}
 	return topic
 }
@@ -65,7 +65,7 @@ func (da DataAccess) ListIdTopic() []int {
 	query := `SELECT id FROM topics`
 	rows, err := DB.Query(query)
 	if err != nil {
-		log.Fatal(err)
+		log.Fatal("ListIdTopic (1) : ", err)
 	}
 
 	var topicsId []int
@@ -74,13 +74,13 @@ func (da DataAccess) ListIdTopic() []int {
 		var id int
 		err := rows.Scan(&id)
 		if err != nil {
-			log.Fatal(err)
+			log.Fatal("ListIdTopic (2) : ", err)
 		}
 		topicsId = append(topicsId, id)
 	}
 
 	if err := rows.Err(); err != nil {
-		log.Fatal(err)
+		log.Fatal("ListIdTopic (3) : ", err)
 	}
 
 	return topicsId
@@ -94,9 +94,9 @@ func (da DataAccess) InsertTopic(topic Topic) int {
 	err := DB.QueryRow(query, topic.Id, topic.Title, topic.TopicId).Scan(&pk)
 	if err != nil {
 		if errors.Is(err, sql.ErrNoRows) {
-			log.Fatal("No rows found with ID ", pk)
+			log.Fatal("InsertTopic (1) : No rows found with ID :", pk)
 		}
-		log.Fatal(err)
+		log.Fatal("InsertTopic (2) : ", err)
 	}
 	return pk
 }
@@ -109,7 +109,7 @@ func (da DataAccess) GetPost(id int) Post {
 	var post Post
 	err := row.Scan(&post.Id, &post.Title, &post.TextContent, &post.ImgContent, &post.DatePost, &post.IdUser, &post.TopicId)
 	if err != nil {
-		log.Fatal(err)
+		log.Fatal("GetPost : ", err)
 	}
 	return post
 }
@@ -119,7 +119,7 @@ func (da DataAccess) ListIdPost() []int {
 	query := `SELECT id FROM posts`
 	rows, err := DB.Query(query)
 	if err != nil {
-		log.Fatal(err)
+		log.Fatal("ListIdPost (1) : ", err)
 	}
 
 	var postId []int
@@ -128,13 +128,13 @@ func (da DataAccess) ListIdPost() []int {
 		var id int
 		err := rows.Scan(&id)
 		if err != nil {
-			log.Fatal(err)
+			log.Fatal("ListIdPost (2) : ", err)
 		}
 		postId = append(postId, id)
 	}
 
 	if err := rows.Err(); err != nil {
-		log.Fatal(err)
+		log.Fatal("ListIdPost (3) : ", err)
 	}
 
 	return postId
@@ -148,9 +148,9 @@ func (da DataAccess) InsertPost(post Post) int {
 	err := DB.QueryRow(query, post.Id, post.Title, post.TextContent, post.ImgContent, post.DatePost, post.IdUser, post.TopicId).Scan(&pk)
 	if err != nil {
 		if errors.Is(err, sql.ErrNoRows) {
-			log.Fatal("No rows found with ID ", pk)
+			log.Fatal("InsertPost (1) : No rows found with ID ", pk)
 		}
-		log.Fatal(err)
+		log.Fatal("InsertPost (2) : ", err)
 	}
 	return pk
 }
@@ -163,7 +163,7 @@ func (da DataAccess) GetCommentary(id int) Commentary {
 	var commentary Commentary
 	err := row.Scan(&commentary.Id, &commentary.DateCommentary, &commentary.ImgContent, &commentary.CommentaryContent, &commentary.IdUser, &commentary.IdPost)
 	if err != nil {
-		log.Fatal(err)
+		log.Fatal("GetCommentary : ", err)
 	}
 	return commentary
 }
@@ -173,7 +173,7 @@ func (da DataAccess) ListIdCommentary() []int {
 	query := `SELECT id FROM commentaries`
 	rows, err := DB.Query(query)
 	if err != nil {
-		log.Fatal(err)
+		log.Fatal("ListIdCommentary (1) : ", err)
 	}
 
 	var commentariesId []int
@@ -182,13 +182,13 @@ func (da DataAccess) ListIdCommentary() []int {
 		var id int
 		err := rows.Scan(&id)
 		if err != nil {
-			log.Fatal(err)
+			log.Fatal("ListIdCommentary (2) : ", err)
 		}
 		commentariesId = append(commentariesId, id)
 	}
 
 	if err := rows.Err(); err != nil {
-		log.Fatal(err)
+		log.Fatal("ListIdCommentary (3) : ", err)
 	}
 
 	return commentariesId
@@ -202,9 +202,9 @@ func (da DataAccess) InsertCommentary(commentary Commentary) int {
 	err := DB.QueryRow(query, commentary.Id, commentary.DateCommentary, commentary.ImgContent, commentary.CommentaryContent, commentary.IdUser, commentary.IdPost).Scan(&pk)
 	if err != nil {
 		if errors.Is(err, sql.ErrNoRows) {
-			log.Fatal("No rows found with ID ", pk)
+			log.Fatal("InsertCommentary (1) : No rows found with ID ", pk)
 		}
-		log.Fatal(err)
+		log.Fatal("InsertCommentary (2) : ", err)
 	}
 	return pk
 }
@@ -217,7 +217,7 @@ func (da DataAccess) GetReactionByID(id int) Reaction {
 	var reaction Reaction
 	err := row.Scan(&reaction.Id, &reaction.LikeOrDislike, &reaction.ReactionContent, &reaction.IdPost, &reaction.IdUser)
 	if err != nil {
-		log.Fatal(err)
+		log.Fatal("GetReactionByID : ", err)
 	}
 	return reaction
 }
@@ -240,19 +240,19 @@ func (da DataAccess) ListIdReaction() []int {
 	query := `SELECT id FROM reactions`
 	rows, err := DB.Query(query)
 	if err != nil {
-		log.Fatal(err)
+		log.Fatal("ListIdReaction (1) : ", err)
 	}
 	var reactionsId []int
 	for rows.Next() {
 		var id int
 		err := rows.Scan(&id)
 		if err != nil {
-			log.Fatal(err)
+			log.Fatal("ListIdReaction (2) : ", err)
 		}
 		reactionsId = append(reactionsId, id)
 	}
 	if err := rows.Err(); err != nil {
-		log.Fatal(err)
+		log.Fatal("ListIdReaction (3) : ", err)
 	}
 	return reactionsId
 }
@@ -265,9 +265,9 @@ func (da DataAccess) InsertReaction(reaction Reaction) int {
 	err := DB.QueryRow(query, reaction.Id, reaction.LikeOrDislike, reaction.ReactionContent, reaction.IdPost, reaction.IdUser).Scan(&pk)
 	if err != nil {
 		if errors.Is(err, sql.ErrNoRows) {
-			log.Fatal("No rows found with ID ", pk)
+			log.Fatal("InsertReaction (1) : No rows found with ID ", pk)
 		}
-		log.Fatal(err)
+		log.Fatal("InsertReaction (2) : ", err)
 	}
 	return pk
 }

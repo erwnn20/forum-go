@@ -15,8 +15,8 @@ type Topic struct {
 	TopicId int
 }
 
-func (topic Topic) newPost(da DataAccess, values *WsPostMessage) int {
-	return NewPost(da, values.Title, values.TextContent, values.ImgData, time.Now(), topic.Id, values.UserID).Id
+func (topic Topic) newPost(da DataAccess, title string, content string, imgData string, userID int) int {
+	return NewPost(da, title, content, imgData, time.Now(), topic.Id, userID).Id
 }
 
 func (topic Topic) GetPosts(da DataAccess) (output []FrontPost) {

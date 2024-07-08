@@ -70,7 +70,6 @@ func StartServer() {
 	http.HandleFunc("/echo/", func(w http.ResponseWriter, r *http.Request) {
 		handlers.HandleWS(w, r)
 	})
-
 	http.HandleFunc("/topic/", func(w http.ResponseWriter, r *http.Request) {
 		http.ServeFile(w, r, "web/templates/topic.html")
 	})
