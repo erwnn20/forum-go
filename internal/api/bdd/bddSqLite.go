@@ -106,13 +106,7 @@ func Test() {
 
 	DB = Connect()
 
-	password := "password"
-	hashedPassword := HidePassword(password)
-
-	fmt.Println("Hashed Password:", hashedPassword)
-
-	match := CheckPassword(hashedPassword, password)
-	fmt.Println("Password Match:", match)
+	fmt.Println(ConnectAccount("password123", "coco3@gmail.com"))
 
 	DisConnect(DB)
 
@@ -325,19 +319,18 @@ func TestUserForCreate(name string, email string) bool {
 	return true
 }
 
-// ConnectAccount with param pointer of dataBaseUser and struct User test if the email and passWord are the same to the User struct and return true when there is a good account
-func ConnectAccount(user User) (bool, error) {
-	query := `SELECT name FROM users WHERE email = $1 AND password = $2`
-	var nameIfAccountGood string
-	err := DB.QueryRow(query, user.Email, user.Password).Scan(&nameIfAccountGood)
+// ConnectAccount take a string password and a string email and test if the email and passWord are the same to a User in the dataBase and return true when there is a good account
+func ConnectAccount(password string, email string) bool {
+	query := `SELECT id FROM users WHERE email = $1`
+	var id int
+	err := DB.QueryRow(query, email).Scan(&id)
 	if err != nil {
-		if errors.Is(err, sql.ErrNoRows) {
-			return false, nil
-		}
-		return false, err
+		log.Fatal(err)
 	}
-	fmt.Println(nameIfAccountGood)
-	return true, nil
+	if CheckPassword(GetPassword(id), password) {
+		return true
+	}
+	return false
 }
 
 // CountLike with param pointer of dataBaseUser and struct Post return the number of like of post given
@@ -465,11 +458,23 @@ func GetInfosUser(email string) (*User, error) {
 	return &user, nil
 }
 
+// GetPassword takes an int id and returns the hashed password associated with that id
+func GetPassword(id int) string {
+	query := `SELECT password FROM users WHERE id = ?`
+	row := DB.QueryRow(query, id)
+
+	var password string
+	err := row.Scan(&password)
+	if err != nil {
+		log.Fatal(err)
+	}
+	return password
+}
+
 // GetUser with param pointer of dataBaseUser and int id and return a Struct User
 func GetUser(id int) User {
 	query := `SELECT id, name, email, dateCreateAccount, imagePp, authority   FROM users WHERE id = ?`
 	row := DB.QueryRow(query, id)
-
 	var user User
 	err := row.Scan(&user.Id, &user.Name, &user.Email, &user.DateCreateAccount, &user.ImagePp, &user.Authority)
 	if err != nil {
