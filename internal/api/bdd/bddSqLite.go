@@ -106,8 +106,6 @@ func Test() {
 
 	DB = Connect()
 
-	fmt.Println(ConnectAccount("password123", "coco3@gmail.com"))
-
 	DisConnect(DB)
 
 }
@@ -333,7 +331,7 @@ func ConnectAccount(password string, email string) bool {
 	return false
 }
 
-// CountLike with param pointer of dataBaseUser and struct Post return the number of like of post given
+// CountLike take struct Post return the number of like of post given
 func CountLike(post Post) int {
 	query := `SELECT COUNT(*) FROM reactions WHERE likeOrDislike = 1 AND idPost = ?`
 	var likeCount int
@@ -344,7 +342,7 @@ func CountLike(post Post) int {
 	return likeCount
 }
 
-// CountDislike with param pointer of dataBaseUser and struct Post return the number of dislike of post given
+// CountDislike take struct Post return the number of dislike of post given
 func CountDislike(post Post) int {
 	query := `SELECT COUNT(*) FROM reactions WHERE likeOrDislike = -1 AND idPost = ?`
 	var disLikeCount int
@@ -355,7 +353,7 @@ func CountDislike(post Post) int {
 	return disLikeCount
 }
 
-// DisplayUserPost with param pointer of dataBaseUser and struct User return []int
+// DisplayUserPost take struct User return []int
 func DisplayUserPost(user User) []int {
 	query := `SELECT title, textContent, imgContent, datePost FROM posts WHERE idUser = ?`
 	rows, err := DB.Query(query, user.Id)
@@ -381,7 +379,7 @@ func DisplayUserPost(user User) []int {
 	return postsId
 }
 
-// DisplayUserLike with param pointer of dataBaseUser and struct User return []int of tje userLike
+// DisplayUserLike take struct User return []int of tje userLike
 func DisplayUserLike(user User) []int {
 	query := `SELECT p.id, p.title, p.imgContent, p.textContent
               FROM posts p 
@@ -412,7 +410,7 @@ func DisplayUserLike(user User) []int {
 	return postsId
 }
 
-// DisplayUserDislike with param pointer of dataBaseUser and struct User return []int of tje userDislike
+// DisplayUserDislike take struct User return []int of tje userDislike
 func DisplayUserDislike(user User) []int {
 	query := `SELECT p.id, p.title, p.imgContent, p.textContent
               FROM posts p 
@@ -441,7 +439,7 @@ func DisplayUserDislike(user User) []int {
 	return postsId
 }
 
-// GetInfosUser with param pointer of dataBaseUser and email in string return *User or an error
+// GetInfosUser take string  email return *User or an error
 func GetInfosUser(email string) (*User, error) {
 	query := `SELECT name, email, imagePp, authority FROM users WHERE email = ?`
 	row := DB.QueryRow(query, email)
@@ -458,7 +456,7 @@ func GetInfosUser(email string) (*User, error) {
 	return &user, nil
 }
 
-// GetPassword takes an int id and returns the hashed password associated with that id
+// GetPassword take int id and returns the hashed password associated with that id
 func GetPassword(id int) string {
 	query := `SELECT password FROM users WHERE id = ?`
 	row := DB.QueryRow(query, id)
@@ -471,7 +469,7 @@ func GetPassword(id int) string {
 	return password
 }
 
-// GetUser with param pointer of dataBaseUser and int id and return a Struct User
+// GetUser take int id and return a Struct User
 func GetUser(id int) User {
 	query := `SELECT id, name, email, dateCreateAccount, imagePp, authority   FROM users WHERE id = ?`
 	row := DB.QueryRow(query, id)
