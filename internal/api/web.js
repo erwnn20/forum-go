@@ -46,3 +46,16 @@ CLOSEPOPUPACCOUNT.addEventListener('click', () => {
     document.body.classList.remove("noScroll");
     ACCOUNTWINDOW.style.display = 'none';
 });
+
+document.querySelectorAll(".password-toggle").forEach(function(toggle) {
+    toggle.addEventListener("click", function() {
+        const PASSWORDINPUT = toggle.previousElementSibling;
+        if (PASSWORDINPUT.type === "password") {
+            PASSWORDINPUT.type = "text";
+            toggle.textContent = "Hide";
+        } else {
+            PASSWORDINPUT.type = "password";
+            toggle.textContent = "Show";
+        }
+    });
+});
