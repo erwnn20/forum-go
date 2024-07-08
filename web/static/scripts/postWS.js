@@ -55,7 +55,7 @@ function createPost(postData, index) {
     const messageInfos = document.createElement('div');
     messageInfos.classList.add('message');
     const date = new Date(postData.Date);
-    messageInfos.innerHTML += `<div class='postTitle'><h4>${postData.Title}</h4><p>posted on ${date}</p></div>`;
+    messageInfos.innerHTML += `<div class='post-title'><h4>${postData.Title}</h4><p>posted on ${date}</p></div>`;
     messageInfos.innerHTML += `<div>`
     if (postData.TextContent) {
         const messageText = document.createElement('p');
@@ -67,7 +67,7 @@ function createPost(postData, index) {
     messageInfos.innerHTML += `</div>`
 
     messageInfos.innerHTML += `<form class="postRating">
-                                    <p class="postScore">rating <span class="post-score">${postData.LikeRatio}</span></p>
+                                    <p class="postScore">rating : <span class="post-score">${postData.LikeRatio}</span></p>
                                     <label>
                                         <input type="radio" name="like-${index}" value="like">👍
                                     </label>
@@ -81,8 +81,8 @@ function createPost(postData, index) {
 
     const commentButtons = document.createElement('div');
     commentButtons.classList.add('comment-buttons', 'double-buttons');
-    commentButtons.innerHTML += `<button class="show-comment-button" onclick="showComments(${index})">
-                                            <pre>Comments (${(postData.Comments) ? postData.Comments.length : 0})</pre>
+    commentButtons.innerHTML += `<button class="show-comment-button button" onclick="showComments(${index})">
+                                            <p>Comments (${(postData.Comments) ? postData.Comments.length : 0})</p>
                                             <svg class="arrow" xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="white" viewBox="0 0 16 16">
                                                 <path d="m12.14 8.753-5.482 4.796c-.646.566-1.658.106-1.658-.753V3.204a1 1 0 0 1 1.659-.753l5.48 4.796a1 1 0 0 1 0 1.506z"/>
                                               </svg>
@@ -91,7 +91,7 @@ function createPost(postData, index) {
     commentContainer.appendChild(commentButtons);
 
     const commentContent = document.createElement('div');
-    commentContent.classList.add('comment-content', 'hide');
+    commentContent.classList.add('comments-content', 'hide');
     commentContainer.appendChild(commentContent);
 
     commentContainer.innerHTML += `<form class="new-comment-form hide" onsubmit="sendComment(${index})" method="post">

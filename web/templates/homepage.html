@@ -27,12 +27,14 @@
 
             <div id="pageHeader">
                 <h2>Topic name</h2>
-                <button id="new-topic-btn" onclick="openNewTopic(this)" type="button">Create a new topic</button>
-                <form id="topicCreation" class="hide" onsubmit="sendNewTopic()" method="post">
-                    <input type="text" name="topic-title" id="topic-title">
-                    <button type="button" onclick="sendNewTopic()">Send</button>
-                    <button type="button" onclick="cancelNewTopic()">Cancel</button>
-                </form>
+                <div>
+                    <button id="new-topic-btn" onclick="openNewTopic(this)" type="button">Create a new topic</button>
+                    <form id="topicCreation" class="hide" onsubmit="sendNewTopic()" method="post">
+                        <input type="text" name="topic-title" id="topic-title">
+                        <button type="button" onclick="sendNewTopic()">Send</button>
+                        <button type="button" onclick="cancelNewTopic()">Cancel</button>
+                    </form>
+                </div>
             </div>
 
             <div class="category">

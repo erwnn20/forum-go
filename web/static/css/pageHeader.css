@@ -1,5 +1,8 @@
+@import url('https://fonts.googleapis.com/css?family=Montserrat:400,800');
+
 body {
     margin: 0;
+    font-family: 'Montserrat', sans-serif;
 }
 
 button:hover {
@@ -57,7 +60,8 @@ button:hover {
     padding: 0 10px 0 10px;
 }
 
-#newPostButton {
+.lg-button {
+    height: 100%;
     width: 300px;
     background-color: #d66723;
     color: #FFFFFF;
@@ -66,14 +70,17 @@ button:hover {
     font-size: 100%;
 }
 
-
-
 .button {
     background-color: #323D3D;
     color: white;
     border: none;
     padding: 5px 10px 5px 10px;
     border-radius: 3px;
+}
+
+.button p, 
+.button pre {
+    margin: 0;
 }
 
 input[type="file"] {
@@ -89,4 +96,13 @@ input[type="file"] {
     border-radius: 3px;
     cursor: pointer;
     margin: 20px 0 0 0;
+}
+
+.double-buttons {
+    display: flex;
+    gap: 5px;
+}
+
+.hide {
+    display: none;
 }
