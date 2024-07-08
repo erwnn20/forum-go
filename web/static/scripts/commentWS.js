@@ -32,7 +32,8 @@ function setCommentContent(index, commentList) {
             const comment = document.createElement('div');
             comment.classList.add('comment')
             const dateComment = new Date(commentData.Date);
-            comment.innerHTML += `<div class="post-title"><h4>${commentData.User.Name}</h4><p>posted on ${dateComment}</p></div>`;
+            formattedDateComment = new Intl.DateTimeFormat('en-US').format(dateComment)
+            comment.innerHTML += `<div class="post-title"><h4>${commentData.User.Name}</h4><p>posted on ${formattedDateComment}</p></div>`;
             const commentContent = document.createElement('div');
             commentContent.classList.add('comment-content');
             if (commentData.TextContent)

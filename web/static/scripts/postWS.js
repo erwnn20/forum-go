@@ -55,7 +55,8 @@ function createPost(postData, index) {
     const messageInfos = document.createElement('div');
     messageInfos.classList.add('message');
     const date = new Date(postData.Date);
-    messageInfos.innerHTML += `<div class='post-title'><h4>${postData.Title}</h4><p>posted on ${date}</p></div>`;
+    formattedDate = new Intl.DateTimeFormat('en-US').format(date)
+    messageInfos.innerHTML += `<div class='post-title'><h4>${postData.Title}</h4><p>posted on ${formattedDate}</p></div>`;
     messageInfos.innerHTML += `<div>`
     if (postData.TextContent) {
         const messageText = document.createElement('p');
@@ -98,6 +99,7 @@ function createPost(postData, index) {
                                                 <div>
                                                     <label for="commentImage-${index}" tabindex="0" class="customFileUpload">upload file</label>
                                                     <input type="file" id="commentImage-${index}" class="commentImage" onchange="imgCommentUpdate(${index})" accept="image/!*">
+                                                    <br>
                                                     <img class="previewComment" src="" alt="Image Preview" style="display: none;">
                                                     <p class="errorComment error hide">Please select a valid image file.</p>
                                                 </div>
