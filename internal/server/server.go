@@ -17,18 +17,24 @@ import (
 	"strings"
 )
 
+// StartServer initializes the server, loads environment variables, sets up OAuth configurations,
+// initializes the session store and database, defines route handlers, and starts the HTTPS server.
 func StartServer() {
+	// Load environment variables from the .env file
 	errenv := godotenv.Load()
 	if errenv != nil {
 		log.Fatal("Error loading .env file")
 	}
 
+	// Retrieve Google OAuth credentials from environment variables
 	clientID := os.Getenv("GOOGLE_CLIENT_ID")
 	clientSecret := os.Getenv("GOOGLE_CLIENT_SEC")
 
+	// Retrieve GitHub OAuth credentials from environment variables
 	githubClientID := os.Getenv("GITHUB_CLIENT_ID")
 	githubClientSecret := os.Getenv("GITHUB_CLIENT_SEC")
 
+	// Configure Google OAuth2 settings
 	googleConf := &oauth2.Config{
 		ClientID:     clientID,
 		ClientSecret: clientSecret,
@@ -37,6 +43,7 @@ func StartServer() {
 		Endpoint:     google.Endpoint,
 	}
 
+	// Configure GitHub OAuth2 settings
 	githubConf := &oauth2.Config{
 		ClientID:     githubClientID,
 		ClientSecret: githubClientSecret,
@@ -45,34 +52,44 @@ func StartServer() {
 		Endpoint:     github.Endpoint,
 	}
 
+	// Initialize the auth.App structure with the OAuth configurations
 	app := auth.App{
 		GoogleConfig: googleConf,
 		GithubConfig: githubConf,
 	}
 
+	// Initialize the session store
 	utils.InitializeSessionStore()
+	// Initialize the database
 	bdd.InitBdd()
 
+	// Create a new HTTP request multiplexer
 	mux := http.NewServeMux()
 
+	// Serve static files from the "web/static" directory
 	fs := http.FileServer(http.Dir("web/static"))
 	mux.Handle("/static/", http.StripPrefix("/static/", fs))
 
+	// Serve internal files from the "internal" directory (if necessary)
 	internalFs := http.FileServer(http.Dir("internal"))
 	mux.Handle("/internal/", http.StripPrefix("/internal/", internalFs))
 
+	// Define route handlers for various endpoints
 	mux.HandleFunc("/", handlers.HomePageHandler)
 	mux.HandleFunc("/signup", handlers.SignupHandler)
 	mux.HandleFunc("/signin", handlers.SigninHandler)
 	mux.HandleFunc("/logout", handlers.LogoutHandler)
 	mux.HandleFunc("/error", handlers.ErrorHandler)
 
+	// OAuth authentication handlers for Google
 	mux.HandleFunc("/auth/oauth", app.OAuthHandler)
 	mux.HandleFunc("/auth/callback", app.OAuthCallbackHandler)
 
+	// OAuth authentication handlers for GitHub
 	mux.HandleFunc("/auth/github/login", app.GithubLoginHandler)
 	mux.HandleFunc("/auth/github/callback", app.GithubCallbackHandler)
 
+	// WebSocket handler for echo functionality
 	mux.HandleFunc("/echo/", func(w http.ResponseWriter, r *http.Request) {
 		if strings.HasPrefix(r.URL.Path, "/echo/") {
 			handlers.HandleWS(w, r)
@@ -81,13 +98,15 @@ func StartServer() {
 		}
 	})
 
-	// for test
+	// Test handler for serving a static HTML file
 	mux.HandleFunc("/test", func(w http.ResponseWriter, r *http.Request) {
 		http.ServeFile(w, r, "web/templates/topic.html")
 	})
 
+	// Apply rate limiting to the mux
 	rateLimitedMux := utils.RateLimiter(mux)
 
+	// Configure the HTTPS server with TLS settings
 	server := &http.Server{
 		Addr:    ":443",
 		Handler: rateLimitedMux,
@@ -101,6 +120,7 @@ func StartServer() {
 		},
 	}
 
+	// Start the HTTPS server in a separate goroutine
 	go func() {
 		fmt.Println("Server started on https://localhost")
 		err := server.ListenAndServeTLS("server.crt", "server.key")
@@ -109,5 +129,6 @@ func StartServer() {
 		}
 	}()
 
+	// Keep the main goroutine running indefinitely
 	select {}
 }
