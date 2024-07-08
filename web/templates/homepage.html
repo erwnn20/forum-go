@@ -325,9 +325,9 @@
                         </a>
                     </div>
                     <span>or use your email for registration</span>
-                    <input type="text" name="username" placeholder="Name" />
-                    <input type="email" name="email" placeholder="Email" />
-                    <input type="password" name="password" placeholder="Password" />
+                    <input type="text" name="username" placeholder="Name" required />
+                    <input type="email" name="email" placeholder="Email" required />
+                    <input type="password" name="password" placeholder="Password" pattern=".{8,25}" title="Password must be between 8 and 25 characters" maxlength="25" required  />
                     <button>Sign Up</button>
                 </form>
             </div>
@@ -343,8 +343,8 @@
                         </a>
                     </div>
                     <span>or use your account</span>
-                    <input type="email" name="email" placeholder="Email" />
-                    <input type="password" name="password" placeholder="Password" />
+                    <input type="email" name="email" placeholder="Email" required />
+                    <input type="password" name="password" placeholder="Password" required />
                     <button>Sign In</button>
                 </form>
             </div>
