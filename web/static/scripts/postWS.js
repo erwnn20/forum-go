@@ -147,6 +147,7 @@ function sendNewPost() {
             textContent: textInput.value,
             imgData: imgPost64,
         }));
+        document.getElementById('preview').style.display = 'none';
         imgPost64 = '';
         form.reset()
     }

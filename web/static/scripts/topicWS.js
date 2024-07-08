@@ -47,9 +47,9 @@ function createTopic(topicData, index) {
                                     <p>${topicData.ParticipantSize} paticipants</p>
                                 </div>
                                 <div class="topic-stats-sub">
-                                    <p>Last post : </p>
-                                    <p class="last-post-title">${topicData.LastPost.Title}</p>
-                                    <p>by ${topicData.LastPost.User.Name}</p>
+                                ${topicData.LastPost.Title ? `<p>Last post : </p>
+                                                        <p class="last-post-title">${topicData.LastPost.Title}</p>
+                                                        <p>by ${topicData.LastPost.User.Name}</p>` : ""}
                                 </div>
                             </div>
                         </li>`
