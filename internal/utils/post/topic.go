@@ -5,6 +5,7 @@ import (
 	"fmt"
 	"github.com/gorilla/websocket"
 	"net/http"
+	"slices"
 	"time"
 )
 
@@ -38,6 +39,27 @@ func (topic Topic) GetUserPosts(da DataAccess, userID int) (output []FrontPost) 
 	return
 }
 
+func (topic Topic) getParticipantIDs(da DataAccess) (participants []int) {
+	for _, post := range topic.GetPosts(da) {
+		if !slices.Contains(participants, post.User.Id) {
+			participants = append(participants, post.User.Id)
+		}
+
+		for _, comment := range post.Comments {
+			if !slices.Contains(participants, comment.User.Id) {
+				participants = append(participants, comment.User.Id)
+			}
+		}
+
+		for _, reaction := range da.GetPost(post.ID).getReactions(da) {
+			if !slices.Contains(participants, reaction.User.Id) {
+				participants = append(participants, reaction.User.Id)
+			}
+		}
+	}
+	return
+}
+
 func (topic Topic) toFront(da DataAccess) (output FrontTopic) {
 	output.ID = topic.Id
 	output.Title = topic.Title
@@ -47,14 +69,18 @@ func (topic Topic) toFront(da DataAccess) (output FrontTopic) {
 	if len(postList) > 0 {
 		output.LastPost = postList[len(postList)-1]
 	}
+
+	output.ParticipantSize = len(topic.getParticipantIDs(da))
+
 	return
 }
 
 type FrontTopic struct {
-	ID       int
-	Title    string
-	Size     int
-	LastPost FrontPost
+	ID              int
+	Title           string
+	Size            int
+	ParticipantSize int
+	LastPost        FrontPost
 }
 
 func NewTopic(title string, da DataAccess) *Topic {

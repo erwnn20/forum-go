@@ -38,17 +38,18 @@ function createTopic(topicData, index) {
                                 </svg>
                                 <div class="subject">
                                     <h4><a href="/topic/${topicData.ID}">${topicData.Title}</a></h4>
-                                    <p>description sujet ?</p>
                                 </div>
                             </div>
-                            <div class="categorySubDiv">
-                                <div class="messageNumber">
+                            <div class="topic-stats">
+                                <div class="topic-stats-sub">
                                     <p>${topicData.Size} messages</p>
-                                    <p>messages ?</p>
+                                    <p> - </p>
+                                    <p>${topicData.ParticipantSize} paticipants</p>
                                 </div>
-                                <div class="lastPost">
-                                    <p>${topicData.LastPost.Title}</p>
-                                    <p>${topicData.LastPost.User.Name}</p>
+                                <div class="topic-stats-sub">
+                                    <p>Last post : </p>
+                                    <p class="last-post-title">${topicData.LastPost.Title}</p>
+                                    <p>by ${topicData.LastPost.User.Name}</p>
                                 </div>
                             </div>
                         </li>`
