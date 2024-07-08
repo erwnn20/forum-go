@@ -25,6 +25,11 @@ button:hover {
     justify-content: space-between;
 }
 
+#banner a {
+    color: #FFFFFF;
+    text-decoration: none;
+}
+
 #banner h1 {
     height: 4vh;
     margin: 3vh 0;
@@ -40,7 +45,7 @@ button:hover {
     margin: 0 10px 0 0;
 }
 
-#logInButton {
+.header-button {
     color: inherit;
     background-color: #320A3D;
     padding: 0 15px;

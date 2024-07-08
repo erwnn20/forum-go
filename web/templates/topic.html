@@ -7,26 +7,17 @@
     <link rel="stylesheet" href="/static/css/pageHeader.css">
     <link rel="stylesheet" href="/static/css/popupAccount.css">
     <link rel="stylesheet" href="/static/css/topic.css">
-
-    <style>
-        .error {
-            color: red;
-        }
-
-        .hide {
-            display: none;
-        }
-    </style>
 </head>
 
 <body>
     <header>
         <div id="bannerContainer">
             <div id="banner">
-                <h1>Forum</h1>
+                <a href="/"><h1>Forum</h1></a>
                 <div>
-                    <span>Logged in as USER</span>
-                    <button id="logInButton" type="button">log in</button>
+                    <span id="userName"></span>
+                    <button id="logInButton" class="header-button" type="button">Log In</button>
+                    <button id="logOutButton" class="header-button" type="button" onclick="logOut()">Log Out</button>
                 </div>
             </div>
         </div>
@@ -119,6 +110,7 @@
     <script src="/static/scripts/postWS.js"></script>
     <script src="/static/scripts/commentWS.js"></script>
     <script src="/static/scripts/reactionWS.js"></script>
+    <script src="/static/scripts/userWS.js"></script>
 </body>
 
 </html>

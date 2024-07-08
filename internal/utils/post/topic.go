@@ -132,7 +132,6 @@ func HandleTopicWS(w http.ResponseWriter, r *http.Request, da DataAccess) {
 			data, _ = json.Marshal(map[string]any{"list": getTopicList(da)})
 		}
 
-		// send postList from topic back to browser
 		if err := conn.WriteMessage(msgType, data); err != nil {
 			fmt.Printf("err socket : %s", err)
 			return

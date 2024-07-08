@@ -194,7 +194,6 @@ func HandlePostWS(w http.ResponseWriter, r *http.Request, da DataAccess) {
 			msgOutput.UserID = session.Values["userId"].(int)
 		}
 
-		// send postList from topic back to browser
 		data, _ := msgOutput.getData(da)
 		if err := conn.WriteMessage(msgType, data); err != nil {
 			fmt.Printf("err socket : %s", err)

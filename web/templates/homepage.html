@@ -11,17 +11,19 @@
 
 <body>
 
-<header>
-    <div id="bannerContainer">
-        <div id="banner">
-            <h1>Forum</h1>
-            <div>
-                <span>Logged in as USER</span>
-                <button id="logInButton" type="button">log in</button>
+    <header>
+        <div id="bannerContainer">
+            <div id="banner">
+                <h1>Forum</h1>
+                <div>
+                    <span id="userName"></span>
+                    <button id="logInButton" class="header-button" type="button">Log In</button>
+                    <button id="logOutButton" class="header-button" type="button" onclick="logOut()">Log Out</button>
+                </div>
             </div>
         </div>
-    </div>
-</header>
+    </header>
+
 <main>
     <div id="layoutBody">
 
@@ -130,6 +132,7 @@
 
     <script src="/internal/api/web.js"></script>
     <script src="/static/scripts/topicWS.js"></script>
+    <script src="/static/scripts/userWS.js"></script>
 </body>
 
 </html>
