@@ -1,6 +1,7 @@
 package server
 
 import (
+	"crypto/tls"
 	"fmt"
 	"forum/internal/api/auth"
 	"forum/internal/api/bdd"
@@ -31,7 +32,7 @@ func StartServer() {
 	googleConf := &oauth2.Config{
 		ClientID:     clientID,
 		ClientSecret: clientSecret,
-		RedirectURL:  "http://localhost:8000/auth/callback",
+		RedirectURL:  "https://localhost/auth/callback",
 		Scopes:       []string{"email", "profile"},
 		Endpoint:     google.Endpoint,
 	}
@@ -39,7 +40,7 @@ func StartServer() {
 	githubConf := &oauth2.Config{
 		ClientID:     githubClientID,
 		ClientSecret: githubClientSecret,
-		RedirectURL:  "http://localhost:8000/auth/github/callback",
+		RedirectURL:  "https://localhost/auth/github/callback",
 		Scopes:       []string{"user:email"},
 		Endpoint:     github.Endpoint,
 	}
@@ -52,38 +53,61 @@ func StartServer() {
 	utils.InitializeSessionStore()
 	bdd.InitBdd()
 
+	mux := http.NewServeMux()
+
 	fs := http.FileServer(http.Dir("web/static"))
-	http.Handle("/static/", http.StripPrefix("/static/", fs))
+	mux.Handle("/static/", http.StripPrefix("/static/", fs))
 
 	internalFs := http.FileServer(http.Dir("internal"))
-	http.Handle("/internal/", http.StripPrefix("/internal/", internalFs))
+	mux.Handle("/internal/", http.StripPrefix("/internal/", internalFs))
 
-	http.HandleFunc("/", handlers.HomePageHandler)
-	http.HandleFunc("/signup", handlers.SignupHandler)
-	http.HandleFunc("/signin", handlers.SigninHandler)
-	http.HandleFunc("/logout", handlers.LogoutHandler)
+	mux.HandleFunc("/", handlers.HomePageHandler)
+	mux.HandleFunc("/signup", handlers.SignupHandler)
+	mux.HandleFunc("/signin", handlers.SigninHandler)
+	mux.HandleFunc("/logout", handlers.LogoutHandler)
+	mux.HandleFunc("/error", handlers.ErrorHandler)
 
-	http.HandleFunc("/auth/oauth", app.OAuthHandler)
-	http.HandleFunc("/auth/callback", app.OAuthCallbackHandler)
+	mux.HandleFunc("/auth/oauth", app.OAuthHandler)
+	mux.HandleFunc("/auth/callback", app.OAuthCallbackHandler)
 
-	http.HandleFunc("/auth/github/login", app.GithubLoginHandler)
-	http.HandleFunc("/auth/github/callback", app.GithubCallbackHandler)
+	mux.HandleFunc("/auth/github/login", app.GithubLoginHandler)
+	mux.HandleFunc("/auth/github/callback", app.GithubCallbackHandler)
 
-	http.HandleFunc("/echo/", func(w http.ResponseWriter, r *http.Request) {
+	mux.HandleFunc("/echo/", func(w http.ResponseWriter, r *http.Request) {
 		if strings.HasPrefix(r.URL.Path, "/echo/") {
 			handlers.HandleWS(w, r)
 		} else {
 			http.NotFound(w, r)
 		}
 	})
+
 	// for test
-	http.HandleFunc("/test", func(w http.ResponseWriter, r *http.Request) {
+	mux.HandleFunc("/test", func(w http.ResponseWriter, r *http.Request) {
 		http.ServeFile(w, r, "web/templates/topic.html")
 	})
 
-	fmt.Println("Server started on port 8080 \nhttp://localhost:8080")
-	err := http.ListenAndServe(":8080", nil)
-	if err != nil {
-		return
+	rateLimitedMux := utils.RateLimiter(mux)
+
+	server := &http.Server{
+		Addr:    ":443",
+		Handler: rateLimitedMux,
+		TLSConfig: &tls.Config{
+			MinVersion: tls.VersionTLS12,
+			CipherSuites: []uint16{
+				tls.TLS_ECDHE_RSA_WITH_AES_128_GCM_SHA256,
+				tls.TLS_ECDHE_ECDSA_WITH_AES_128_GCM_SHA256,
+			},
+			PreferServerCipherSuites: true,
+		},
 	}
+
+	go func() {
+		fmt.Println("Server started on https://localhost")
+		err := server.ListenAndServeTLS("server.crt", "server.key")
+		if err != nil {
+			log.Fatal("ListenAndServeTLS", err)
+		}
+	}()
+
+	select {}
 }
