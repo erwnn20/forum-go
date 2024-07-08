@@ -1,6 +1,7 @@
 package handlers
 
 import (
+	"fmt"
 	"forum/internal/utils"
 	"net/http"
 )
@@ -15,7 +16,7 @@ func LogoutHandler(w http.ResponseWriter, r *http.Request) {
 	session.Options.MaxAge = -1
 	err := session.Save(r, w)
 	if err != nil {
-		http.Error(w, "Failed to destroy session", http.StatusInternalServerError)
+		http.Redirect(w, r, fmt.Sprintf("/error?code=500&message=%s", "Failed to destroy session"), http.StatusSeeOther)
 		return
 	}
 	http.Redirect(w, r, "/", http.StatusFound)
