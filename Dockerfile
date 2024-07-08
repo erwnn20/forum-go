@@ -41,6 +41,3 @@ EXPOSE 443
 
 # Default command to execute when the container starts
 CMD ["./forum"]
-
-#docker build -t forum-app .
-#docker run -p 8080:8080 forum-app
