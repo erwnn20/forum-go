@@ -46,18 +46,18 @@
 
             <div>
                 <div id="commentSection"></div>
-                <form id="messageCreation" onsubmit="sendNewPost()">
+                <form id="messageCreation" onsubmit="sendNewPost()" method="post">
                     <div id="newMessageInput">
                         <input type="text" id="title" name="title" required />
                         <div>
-                            <label for="imageInput"></label>
-                            <input type="file" id="imageInput" name="imageInput" accept="image/*" />
+                            <label for="imageInput" tabindex="0" class="customFileUpload">upload file</label>
+                            <input type="file"  id="imageInput" name="imageInput" accept="image/*" />
                             <img id="preview" src="" alt="Image Preview" style="display: none;">
                             <p id="error" class="error hide">Please select a valid image file.</p>
                         </div>
                         <textarea id="textInput" name="textInput"></textarea>
                         <div>
-                            <button id="postMessage" type="button" onclick="sendNewPost()">Post new comment</button>
+                            <button id="postMessage" class="button" type="button" onclick="sendNewPost()">Post new comment</button>
                         </div>
                     </div>
                 </form>
