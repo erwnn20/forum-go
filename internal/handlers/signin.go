@@ -21,12 +21,8 @@ func SigninHandler(w http.ResponseWriter, r *http.Request) {
 		http.Error(w, "Only email are required.", http.StatusBadRequest)
 		return
 	}
-	newUser := bdd.User{
-		Email:    email,
-		Password: password,
-	}
 
-	var ok, _ = bdd.ConnectAccount(newUser)
+	var ok = bdd.ConnectAccount(email, password)
 	if ok {
 		userInfos, _ := bdd.GetInfosUser(email)
 		store := utils.GetStore()
