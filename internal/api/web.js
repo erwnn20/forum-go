@@ -38,3 +38,16 @@ SIGNINBUTTON.addEventListener('click', () => {
 CLOSEPOPUPACCOUNT.addEventListener('click', () => {
     ACCOUNTWINDOW.style.display = "none";
 });
+
+function updateLogInButton(userLoggedIn, username){
+    if (userLoggedIn){
+        console.log('Logged in');
+        document.getElementById("userName").innerText = "username";
+        document.getElementById("logInButton").innerText ="Log out";
+        document.getElementById("user").style.display = "inline";
+    } else {
+        console.log('Logged out');
+        document.getElementById("user").style.display = "none";
+        document.getElementById("logInButton").innerText ="Log in";
+    }
+}

@@ -94,7 +94,7 @@ function setPosts(postList) {
 
             commentContainer.innerHTML += `<form class="new-comment-form hide" onsubmit="sendComment(${index})" method="post">
                                                 <div>
-                                                    <label for="commentImage-${index}" class="customFileUpload">upload file</label>
+                                                    <label for="commentImage-${index}" tabindex="0" class="customFileUpload">upload file</label>
                                                     <input type="file" id="commentImage-${index}" class="commentImage" onchange="imgCommentUpdate(${index})" accept="image/!*">
                                                     <img class="previewComment" src="" alt="Image Preview" style="display: none;">
                                                     <p class="errorComment error hide">Please select a valid image file.</p>
