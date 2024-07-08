@@ -18,4 +18,5 @@ func LogoutHandler(w http.ResponseWriter, r *http.Request) {
 		http.Error(w, "Failed to destroy session", http.StatusInternalServerError)
 		return
 	}
+	http.Redirect(w, r, "/", http.StatusFound)
 }
