@@ -142,7 +142,7 @@ func (msg *WsPostMessage) getData(da DataAccess) ([]byte, error) {
 	for {
 		switch msg.Method {
 		case "get":
-			return json.Marshal(map[string]any{"list": topic.GetPosts(da), "topic": topic})
+			return json.Marshal(map[string]any{"list": topic.GetPosts(da), "userID": msg.UserID, "topic": topic})
 
 		case "post":
 			if msg.UserID != -1 {

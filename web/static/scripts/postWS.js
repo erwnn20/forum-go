@@ -28,13 +28,13 @@ socketPosts.onmessage = async function (e) {
 
     if (data.topic)
         document.getElementById('topic-title').innerText = data.topic.Title
-    if (data.list) {
+    if (data.list || data.list === null) {
         output.innerHTML = '';
-        await setPosts(data.list);
+        await setPosts(data.list ? data.list : [], data.userID !== -1);
     }
     if (data.post) {
         const index = document.querySelectorAll('.post').length;
-        createPost(data.post, index, data.user !== -1);
+        createPost(data.post, index, data.userID !== -1);
     }
     if (data.err) {
         switch (data.err) {
