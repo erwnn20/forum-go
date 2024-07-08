@@ -2,7 +2,7 @@ package server
 
 import (
 	"crypto/tls"
-	"fmt"
+	"errors"
 	"forum/internal/api/auth"
 	"forum/internal/api/bdd"
 	"forum/internal/handlers"
@@ -29,10 +29,16 @@ func StartServer() {
 	// Retrieve Google OAuth credentials from environment variables
 	clientID := os.Getenv("GOOGLE_CLIENT_ID")
 	clientSecret := os.Getenv("GOOGLE_CLIENT_SEC")
+	if clientID == "" || clientSecret == "" {
+		log.Fatal("Google OAuth credentials are not configured correctly.")
+	}
 
 	// Retrieve GitHub OAuth credentials from environment variables
 	githubClientID := os.Getenv("GITHUB_CLIENT_ID")
 	githubClientSecret := os.Getenv("GITHUB_CLIENT_SEC")
+	if githubClientID == "" || githubClientSecret == "" {
+		log.Fatal("GitHub OAuth credentials are not configured correctly.")
+	}
 
 	// Configure Google OAuth2 settings
 	googleConf := &oauth2.Config{
@@ -122,10 +128,10 @@ func StartServer() {
 
 	// Start the HTTPS server in a separate goroutine
 	go func() {
-		fmt.Println("Server started on https://localhost")
+		log.Println("Server started on https://localhost")
 		err := server.ListenAndServeTLS("server.crt", "server.key")
-		if err != nil {
-			log.Fatal("ListenAndServeTLS", err)
+		if err != nil && !errors.Is(err, http.ErrServerClosed) {
+			log.Fatalf("Error starting HTTPS server: %v", err)
 		}
 	}()
 
