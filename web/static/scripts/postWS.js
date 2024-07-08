@@ -23,13 +23,27 @@ socketPosts.onopen = function () {
 
 socketPosts.onmessage = async function (e) {
     const data = JSON.parse(e.data)
+    document.getElementById('post-error').classList.add('hide');
+    document.getElementById('filter-error').classList.add('hide');
     if (data.list) {
         output.innerHTML = '';
         await setPosts(data.list);
     }
     if (data.post) {
-        const index = document.querySelectorAll('.post').length
-        createPost(data.post, index)
+        const index = document.querySelectorAll('.post').length;
+        createPost(data.post, index);
+    }
+    if (data.err) {
+        switch (data.err) {
+            case "post":
+                document.getElementById('post-error').classList.remove('hide');
+                break;
+            case "filter":
+                document.getElementById('filter-error').classList.remove('hide');
+                break;
+            default:
+                window.location.pathname = "/";
+        }
     }
 };
 

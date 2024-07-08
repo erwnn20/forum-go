@@ -107,3 +107,7 @@ html {
 .comment p {
     margin: 0;
 }
+
+#filter-error {
+    text-align: end;
+}

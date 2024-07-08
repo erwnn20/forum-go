@@ -60,17 +60,8 @@ button:hover {
     padding: 0 10px 0 10px;
 }
 
-.lg-button {
-    height: 100%;
-    width: 300px;
-    background-color: #d66723;
-    color: #FFFFFF;
-    border-radius: 5px;
-    border: none;
-    font-size: 100%;
-}
-
 .button {
+    font-family: 'Montserrat', sans-serif;
     background-color: #323D3D;
     color: white;
     border: none;
@@ -81,6 +72,14 @@ button:hover {
 .button p, 
 .button pre {
     margin: 0;
+}
+
+.lg-button {
+    height: 100%;
+    width: 300px;
+    background-color: #d66723;
+    border-radius: 5px;
+    font-size: 100%;
 }
 
 input[type="file"] {

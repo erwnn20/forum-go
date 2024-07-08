@@ -133,6 +133,41 @@ type WsPostMessage struct {
 	ImgData     string `json:"imgData"`
 }
 
+func (msg *WsPostMessage) getData(da DataAccess) ([]byte, error) {
+	topic := da.GetTopic(msg.TopicID)
+	if topic.Id == -1 {
+		msg.Method = "err"
+	}
+
+	for {
+		switch msg.Method {
+		case "get":
+			return json.Marshal(map[string]any{"list": topic.GetPosts(da)})
+
+		case "post":
+			if msg.UserID != -1 {
+				if msg.Title != "" {
+					postID := topic.newPost(da, msg.Title, msg.TextContent, msg.ImgData, msg.UserID)
+					return json.Marshal(map[string]any{"post": da.GetPost(postID).toFront(da)})
+				}
+			} else {
+				return json.Marshal(map[string]any{"err": "post"})
+			}
+		case "filter":
+			if msg.UserID != -1 {
+				return json.Marshal(map[string]any{"list": topic.GetUserPosts(da, msg.UserID)})
+			} else {
+				return json.Marshal(map[string]any{"err": "filter"})
+			}
+		case "errUser":
+			return json.Marshal(map[string]any{"err": "user"})
+
+		default:
+			return json.Marshal(map[string]any{"err": true})
+		}
+	}
+}
+
 func HandlePostWS(w http.ResponseWriter, r *http.Request, da DataAccess) {
 	var upgrader = websocket.Upgrader{
 		ReadBufferSize:  1024,
@@ -140,7 +175,6 @@ func HandlePostWS(w http.ResponseWriter, r *http.Request, da DataAccess) {
 	}
 	conn, _ := upgrader.Upgrade(w, r, nil)
 
-	var data []byte
 	var msgOutput = new(WsPostMessage)
 
 	for {
@@ -153,21 +187,15 @@ func HandlePostWS(w http.ResponseWriter, r *http.Request, da DataAccess) {
 		if err != nil {
 			fmt.Println(err)
 		}
-		session, _ := utils.GetStore().Get(r, "cookie-name")
-		msgOutput.UserID = session.Values["userId"].(int)
 
-		if msgOutput.Method == "post" {
-			if msgOutput.Title != "" {
-				postID := da.GetTopic(msgOutput.TopicID).newPost(da, msgOutput)
-				data, _ = json.Marshal(map[string]any{"post": da.GetPost(postID).toFront(da)})
-			}
-		} else if msgOutput.Method == "get" {
-			data, _ = json.Marshal(map[string]any{"list": da.GetTopic(msgOutput.TopicID).GetPosts(da)})
-		} else if msgOutput.Method == "filter" {
-			data, _ = json.Marshal(map[string]any{"list": da.GetTopic(msgOutput.TopicID).GetUserPosts(da, msgOutput.UserID)})
+		msgOutput.UserID = -1
+		session, _ := utils.GetStore().Get(r, "cookie-name")
+		if session.Values["userId"] != nil {
+			msgOutput.UserID = session.Values["userId"].(int)
 		}
 
 		// send postList from topic back to browser
+		data, _ := msgOutput.getData(da)
 		if err := conn.WriteMessage(msgType, data); err != nil {
 			fmt.Printf("err socket : %s", err)
 			return
