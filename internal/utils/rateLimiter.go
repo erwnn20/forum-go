@@ -19,7 +19,7 @@ func getIPRateLimiter(ip string) *rate.Limiter {
 
 	limiter, exists := ipRateLimiters[ip]
 	if !exists {
-		limiter = rate.NewLimiter(2, 4)
+		limiter = rate.NewLimiter(2, 6)
 		ipRateLimiters[ip] = limiter
 		go cleanupRateLimiter(ip)
 	}
