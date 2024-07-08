@@ -11,14 +11,20 @@ import (
 	"time"
 )
 
+// OAuthHandler initiates the Google OAuth2 login process by redirecting
+// the user to the Google authorization URL.
 func (a *App) OAuthHandler(w http.ResponseWriter, r *http.Request) {
 	url := a.GoogleConfig.AuthCodeURL("state-token", oauth2.AccessTypeOffline)
 	http.Redirect(w, r, url, http.StatusTemporaryRedirect)
 }
 
+// OAuthCallbackHandler handles the callback from Google after the user has
+// authenticated and authorized the application. It retrieves the user information
+// from Google and creates a new user in the database if necessary.
 func (a *App) OAuthCallbackHandler(w http.ResponseWriter, r *http.Request) {
 	code := r.URL.Query().Get("code")
 
+	// Exchange the authorization code for an access token
 	tok, err := a.GoogleConfig.Exchange(context.Background(), code)
 	if err != nil {
 		http.Error(w, err.Error(), http.StatusBadRequest)
@@ -27,6 +33,7 @@ func (a *App) OAuthCallbackHandler(w http.ResponseWriter, r *http.Request) {
 
 	client := a.GoogleConfig.Client(context.Background(), tok)
 
+	// Retrieve user information from Google
 	resp, err := client.Get("https://www.googleapis.com/oauth2/v2/userinfo")
 	if err != nil {
 		http.Error(w, err.Error(), http.StatusBadRequest)
@@ -44,6 +51,7 @@ func (a *App) OAuthCallbackHandler(w http.ResponseWriter, r *http.Request) {
 
 	primaryEmail := userInfo["email"].(string)
 
+	// Generate a random username and create a new user if necessary
 	randomUsername := bdd.GenerateNameUser()
 	if bdd.TestUserForCreate(randomUsername, userInfo["email"].(string)) {
 		newUser := bdd.User{
@@ -57,6 +65,7 @@ func (a *App) OAuthCallbackHandler(w http.ResponseWriter, r *http.Request) {
 		bdd.InsertUser(newUser)
 	}
 
+	// Retrieve user information from the database
 	userInfos, _ := bdd.GetInfosUser(userInfo["email"].(string))
 	store := utils.GetStore()
 	session, _ := store.Get(r, "cookie-name")
@@ -71,5 +80,7 @@ func (a *App) OAuthCallbackHandler(w http.ResponseWriter, r *http.Request) {
 	if errSave != nil {
 		return
 	}
+
+	// Redirect the user to the home page after successful login
 	http.Redirect(w, r, "/", http.StatusFound)
 }
