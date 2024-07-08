@@ -32,7 +32,7 @@ func StartServer() {
 	googleConf := &oauth2.Config{
 		ClientID:     clientID,
 		ClientSecret: clientSecret,
-		RedirectURL:  "http://localhost:8000/auth/callback",
+		RedirectURL:  "https://localhost/auth/callback",
 		Scopes:       []string{"email", "profile"},
 		Endpoint:     google.Endpoint,
 	}
@@ -40,7 +40,7 @@ func StartServer() {
 	githubConf := &oauth2.Config{
 		ClientID:     githubClientID,
 		ClientSecret: githubClientSecret,
-		RedirectURL:  "http://localhost:8000/auth/github/callback",
+		RedirectURL:  "https://localhost/auth/github/callback",
 		Scopes:       []string{"user:email"},
 		Endpoint:     github.Endpoint,
 	}
