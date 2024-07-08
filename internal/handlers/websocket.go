@@ -11,6 +11,9 @@ func HandleWS(w http.ResponseWriter, r *http.Request) {
 	da := bdd.DataAccess{}
 
 	switch strings.TrimPrefix(r.URL.Path, "/echo") {
+	case "/user":
+		post.HandleUserWS(w, r, da)
+		break
 	case "/topic":
 		post.HandleTopicWS(w, r, da)
 		break
