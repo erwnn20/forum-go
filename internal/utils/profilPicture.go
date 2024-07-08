@@ -9,5 +9,8 @@ var profilePictures = []string{
 
 // GetRandomProfilePicture returns a random profile picture URL from the list
 func GetRandomProfilePicture() string {
+	if len(profilePictures) == 0 {
+		return ""
+	}
 	return profilePictures[rand.Intn(len(profilePictures))]
 }
