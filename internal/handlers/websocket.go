@@ -1,6 +1,7 @@
 package handlers
 
 import (
+	"fmt"
 	"forum/internal/utils/post"
 	"net/http"
 	"strings"
@@ -20,6 +21,6 @@ func HandleWS(w http.ResponseWriter, r *http.Request) {
 		break
 	default:
 		// Return a 404 Not Found error if the URL path doesn't match any WebSocket endpoint
-		http.NotFound(w, r)
+		http.Redirect(w, r, fmt.Sprintf("/error?code=404&message=%s", "Endpoint not found"), http.StatusSeeOther)
 	}
 }
