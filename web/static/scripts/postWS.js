@@ -25,6 +25,9 @@ socketPosts.onmessage = async function (e) {
     const data = JSON.parse(e.data)
     document.getElementById('post-error').classList.add('hide');
     document.getElementById('filter-error').classList.add('hide');
+
+    if (data.topic)
+        document.getElementById('topic-title').innerText = data.topic.Title
     if (data.list) {
         output.innerHTML = '';
         await setPosts(data.list);
@@ -49,7 +52,9 @@ socketPosts.onmessage = async function (e) {
 
 async function setPosts(postList, user) {
     if (postList != null) {
-        postList.forEach((postData, index) => {createPost(postData, index, user)})
+        postList.forEach((postData, index) => {
+            createPost(postData, index, user)
+        })
         await getReactions()
     } else console.error('postList not found');
 }

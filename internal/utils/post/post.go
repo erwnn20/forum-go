@@ -142,25 +142,26 @@ func (msg *WsPostMessage) getData(da DataAccess) ([]byte, error) {
 	for {
 		switch msg.Method {
 		case "get":
-			return json.Marshal(map[string]any{"list": topic.GetPosts(da)})
+			return json.Marshal(map[string]any{"list": topic.GetPosts(da), "topic": topic})
 
 		case "post":
 			if msg.UserID != -1 {
 				if msg.Title != "" {
 					postID := topic.newPost(da, msg.Title, msg.TextContent, msg.ImgData, msg.UserID)
-					return json.Marshal(map[string]any{"post": da.GetPost(postID).toFront(da), "userID": msg.UserID})
+					return json.Marshal(map[string]any{"post": da.GetPost(postID).toFront(da), "userID": msg.UserID, "topic": topic})
 				}
 			} else {
-				return json.Marshal(map[string]any{"err": "post"})
+				return json.Marshal(map[string]any{"err": "post", "userID": msg.UserID, "topic": topic})
 			}
+
 		case "filter":
 			if msg.UserID != -1 {
-				return json.Marshal(map[string]any{"list": topic.GetUserPosts(da, msg.UserID), "userID": msg.UserID})
+				return json.Marshal(map[string]any{"list": topic.GetUserPosts(da, msg.UserID), "userID": msg.UserID, "topic": topic})
 			} else {
-				return json.Marshal(map[string]any{"err": "filter", "userID": msg.UserID})
+				return json.Marshal(map[string]any{"err": "filter", "userID": msg.UserID, "topic": topic})
 			}
 		case "errUser":
-			return json.Marshal(map[string]any{"err": "user", "userID": msg.UserID})
+			return json.Marshal(map[string]any{"err": "user", "userID": msg.UserID, "topic": topic})
 
 		default:
 			return json.Marshal(map[string]any{"err": true, "userID": msg.UserID})
