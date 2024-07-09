@@ -67,11 +67,13 @@ function sendNewTopic() {
 function openNewTopic(button) {
     button.classList.add('hide')
     form.classList.remove('hide')
+    document.getElementById('headerButtons').style.alignSelf = 'center';
 }
 
 function cancelNewTopic() {
     const button = document.getElementById('new-topic-btn')
     button.classList.remove('hide')
+    document.getElementById('headerButtons').style.alignSelf = 'auto';
 
     form.reset();
     form.classList.add('hide')

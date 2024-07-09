@@ -74,6 +74,8 @@ func StartServer() {
 		http.ServeFile(w, r, "web/templates/topic.html")
 	})
 
+	http.HandleFunc("/logout", handlers.LogoutHandler)
+
 	fmt.Println("Server started on port 8080 \nhttp://localhost:8080")
 	err := http.ListenAndServe(":8080", nil)
 	if err != nil {

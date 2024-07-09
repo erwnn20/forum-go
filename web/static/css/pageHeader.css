@@ -36,6 +36,11 @@ button:hover {
     font-size: 3vh;
 }
 
+#banner h1 a {
+    color: #FFFFFF;
+    text-decoration: none;
+}
+
 #banner div button {
     height: 4vh;
     margin: 3vh 0;
@@ -115,4 +120,8 @@ input[type="file"] {
 
 .hide {
     display: none;
+}
+
+.error {
+    color: red;
 }

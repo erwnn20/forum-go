@@ -18,7 +18,7 @@
                 <div>
                     <span id="userName"></span>
                     <button id="logInButton" class="header-button" type="button">Log In</button>
-                    <button id="logOutButton" class="header-button" type="button" onclick="logOut()">Log Out</button>
+                    <button id="logOutButton" class="header-button hide" type="button" onclick="logOut()">Log Out</button>
                 </div>
             </div>
         </div>
@@ -29,12 +29,12 @@
 
             <div id="pageHeader">
                 <h2>Welcome to the Forum</h2>
-                <div>
-                    <button id="new-topic-btn" onclick="openNewTopic(this)" type="button">Create a new topic</button>
+                <div id="headerButtons">
+                    <button id="new-topic-btn" class="button lg-button" onclick="openNewTopic(this)" type="button">Create a new topic</button>
                     <form id="topicCreation" class="hide" onsubmit="sendNewTopic()" method="post">
-                        <input type="text" name="topic-title" id="topic-title">
-                        <button type="button" onclick="sendNewTopic()">Send</button>
-                        <button type="button" onclick="cancelNewTopic()">Cancel</button>
+                        <input type="text" name="topic-title" id="topic-title" maxlength="32">
+                        <button type="button" class ="button" onclick="sendNewTopic()">Send</button>
+                        <button type="button" class ="button" onclick="cancelNewTopic()">Cancel</button>
                     </form>
                 </div>
             </div>
