@@ -127,4 +127,11 @@ func (a *App) GithubCallbackHandler(w http.ResponseWriter, r *http.Request) {
 
 	// Redirect the user to the home page after successful login
 	http.Redirect(w, r, "/", http.StatusFound)
+	utils.SendNotification(w, utils.Notification{
+		Status:      "ok",
+		Message:     "Connected to your account",
+		Color:       "green",
+		Title:       "Connected",
+		DisplayTime: 5000,
+	})
 }

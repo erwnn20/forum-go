@@ -21,14 +21,26 @@ func SigninHandler(w http.ResponseWriter, r *http.Request) {
 
 	// Check if email and password are provided
 	if email == "" || password == "" {
-		http.Error(w, "Only email are required.", http.StatusBadRequest)
+		utils.SendNotification(w, utils.Notification{
+			Status:      "error",
+			Message:     "Please enter an email and a valid password.",
+			Color:       "red",
+			Title:       "Error",
+			DisplayTime: 5000,
+		})
 		return
 	}
 
 	// Attempt to connect the account
 	ok := bdd.ConnectAccount(email, password)
 	if !ok {
-		http.Error(w, "The user does not exist or the login information is incorrect.", http.StatusUnauthorized)
+		utils.SendNotification(w, utils.Notification{
+			Status:      "error",
+			Message:     "The user does not exist or the login information is incorrect.",
+			Color:       "red",
+			Title:       "Error",
+			DisplayTime: 5000,
+		})
 		return
 	}
 
@@ -63,4 +75,11 @@ func SigninHandler(w http.ResponseWriter, r *http.Request) {
 	}
 	// Redirect to home page after successful sign-in
 	http.Redirect(w, r, "/", http.StatusFound)
+	utils.SendNotification(w, utils.Notification{
+		Status:      "ok",
+		Message:     "Connected to your account",
+		Color:       "green",
+		Title:       "Connected",
+		DisplayTime: 5000,
+	})
 }

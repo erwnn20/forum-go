@@ -23,13 +23,25 @@ func SignupHandler(w http.ResponseWriter, r *http.Request) {
 
 	// Check if username, email, and password are provided
 	if username == "" || email == "" || password == "" {
-		http.Error(w, "Username, email and password are required.", http.StatusBadRequest)
+		utils.SendNotification(w, utils.Notification{
+			Status:      "error",
+			Message:     "Please enter an email, a username and a valid password",
+			Color:       "red",
+			Title:       "Error",
+			DisplayTime: 5000,
+		})
 		return
 	}
 
 	// Check if the user can be created
 	if !bdd.TestUserForCreate(username, email) {
-		http.Error(w, "User already exists.", http.StatusConflict)
+		utils.SendNotification(w, utils.Notification{
+			Status:      "error",
+			Message:     "User already exists.",
+			Color:       "red",
+			Title:       "Error",
+			DisplayTime: 5000,
+		})
 		return
 	}
 
@@ -74,6 +86,11 @@ func SignupHandler(w http.ResponseWriter, r *http.Request) {
 		http.Error(w, "Failed to save session.", http.StatusInternalServerError)
 		return
 	}
-	// Redirect to home page after successful sign-up
-	http.Redirect(w, r, "/", http.StatusFound)
+	utils.SendNotification(w, utils.Notification{
+		Status:      "ok",
+		Message:     "Account created successfully",
+		Color:       "green",
+		Title:       "Connected",
+		DisplayTime: 5000,
+	})
 }
