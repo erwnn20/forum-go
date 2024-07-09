@@ -106,14 +106,6 @@ func DisConnect(db *sql.DB) {
 	}
 }
 
-func Test() {
-
-	DB = Connect()
-
-	DisConnect(DB)
-
-}
-
 func DeleteTable(db *sql.DB) {
 	query := `DROP TABLE IF EXISTS users;`
 	_, err := DB.Exec(query)
