@@ -4,28 +4,41 @@ import (
 	"encoding/base64"
 	"encoding/json"
 	"fmt"
+	"forum/internal/utils"
 	"github.com/gorilla/websocket"
 	"net/http"
 	"os"
 	"time"
 )
 
-var commentaryList []*Commentary
-
 type Commentary struct {
-	ID             int
-	TextContent    string
-	ImgContent     string
-	DateCommentary time.Time
-
-	UserID int
-	PostID int
+	Id                int
+	DateCommentary    time.Time
+	ImgContent        string
+	CommentaryContent string
+	IdUser            int
+	IdPost            int
 }
 
-func NewCommentary(textContent string, imgBase64 string, dateCommentary time.Time, userID int, postID int) *Commentary {
-	var ID = len(commentaryList)
-	var newCommentary = &Commentary{ID: ID, TextContent: textContent, ImgContent: imgSaveCommentary(ID, imgBase64), DateCommentary: dateCommentary, UserID: userID, PostID: postID}
-	commentaryList = append(commentaryList, newCommentary)
+func (comment *Commentary) toFront(da DataAccess) (output FrontCommentary) {
+	output.TextContent = comment.CommentaryContent
+	output.ImgContent = comment.ImgContent
+	output.Date = comment.DateCommentary
+	output.User = da.GetUser(comment.IdUser)
+	return
+}
+
+type FrontCommentary struct {
+	TextContent string
+	ImgContent  string
+	Date        time.Time
+	User        User
+}
+
+func NewCommentary(da DataAccess, textContent string, imgBase64 string, dateCommentary time.Time, userID int, postID int) *Commentary {
+	var ID = len(da.ListIdCommentary())
+	var newCommentary = &Commentary{Id: ID, CommentaryContent: textContent, ImgContent: imgSaveCommentary(ID, imgBase64), DateCommentary: dateCommentary, IdUser: userID, IdPost: postID}
+	da.InsertCommentary(*newCommentary)
 	return newCommentary
 }
 
@@ -47,48 +60,28 @@ func imgSaveCommentary(commentaryID int, imgData64 string) (imgPath string) {
 	return
 }
 
-func getCommentaryById(ID int) *Commentary {
-	for _, comment := range commentaryList {
-		if comment.ID == ID {
-			return comment
-		}
-	}
-	return nil
-}
-
-func (comment *Commentary) toFront() (output FrontCommentary) {
-	output.TextContent = comment.TextContent
-	output.ImgContent = comment.ImgContent
-	output.Date = comment.DateCommentary
-	output.User = *getUserById(comment.UserID)
-	return
-}
-
-type FrontCommentary struct {
-	TextContent string
-	ImgContent  string
-	Date        time.Time
-	User        User
-}
+// WS
 
 type WsCommentaryMessage struct {
+	Index       int    `json:"index"`
 	PostID      int    `json:"postID"`
 	UserID      int    `json:"userID"`
 	TextContent string `json:"textContent"`
 	ImgData     string `json:"imgData"`
 }
 
-func HandleCommentaryWS(w http.ResponseWriter, r *http.Request) {
+func HandleCommentaryWS(w http.ResponseWriter, r *http.Request, da DataAccess) {
 	var upgrader = websocket.Upgrader{
 		ReadBufferSize:  1024,
 		WriteBufferSize: 1024,
 	}
 	conn, _ := upgrader.Upgrade(w, r, nil)
 
+	var data []byte
 	var msgOutput = new(WsCommentaryMessage)
 
 	for {
-		_, msg, errMsg := conn.ReadMessage()
+		msgType, msg, errMsg := conn.ReadMessage()
 		if errMsg != nil {
 			return
 		}
@@ -98,9 +91,20 @@ func HandleCommentaryWS(w http.ResponseWriter, r *http.Request) {
 			fmt.Println(err)
 		}
 
-		if msgOutput.TextContent != "" || msgOutput.ImgData != "" {
-			msgOutput.UserID = NewUser(fmt.Sprintf("user%d", len(userList))).ID // supp
-			NewCommentary(msgOutput.TextContent, msgOutput.ImgData, time.Now(), msgOutput.UserID, msgOutput.PostID)
+		msgOutput.UserID = -1
+		session, _ := utils.GetStore().Get(r, "cookie-name")
+		if session.Values["userId"] != nil {
+			msgOutput.UserID = session.Values["userId"].(int)
+		}
+
+		if msgOutput.UserID != -1 && (msgOutput.TextContent != "" || msgOutput.ImgData != "") {
+			NewCommentary(da, msgOutput.TextContent, msgOutput.ImgData, time.Now(), msgOutput.UserID, msgOutput.PostID)
+		}
+
+		data, _ = json.Marshal(map[string]any{"index": msgOutput.Index, "postComments": da.GetPost(msgOutput.PostID).getComments(da)})
+		if err := conn.WriteMessage(msgType, data); err != nil {
+			fmt.Printf("err socket : %s", err)
+			return
 		}
 	}
 }
