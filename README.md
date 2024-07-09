@@ -7,10 +7,6 @@ Project developed by 4 computer science students which represents a discussion f
 
 - **Account Creation:** Allows users to create an account in the traditional way, via Google or GitHub.
 - **Topics:** Ability to create, modify and delete discussion topics.
-- **Administration:**
-    - Permission management: Define user access rights.
-    - Moderation: Delete posts or comments, block users.
-    - Monitoring: Visualization of user activities (posts, comments, likes).
 - **Post Filters:** Filtering system to facilitate search and navigation.
 - **Report:**
     - Post reporting: Users can report inappropriate content.
