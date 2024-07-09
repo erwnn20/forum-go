@@ -42,12 +42,13 @@ CLOSEPOPUPACCOUNT.addEventListener('click', () => {
     ACCOUNTWINDOW.style.display = 'none';
 });
 
-document.getElementById('signin-form').addEventListener('submit', fetchNotification);
+document.getElementById('signin-form').addEventListener('submit', (e) => {fetchNotification(e, '/signin')});
+document.getElementById('signup-form').addEventListener('submit', (e) => {fetchNotification(e, '/signup')});
 
-function fetchNotification(event) {
+function fetchNotification(event, path) {
     event.preventDefault();
 
-    fetch('/signin', {
+    fetch(path, {
         method: 'POST',
         body: new FormData(event.target)
     })
@@ -58,6 +59,7 @@ function fetchNotification(event) {
         .catch(error => {
             console.error('Error:', error);
         });
+
 }
 
 function showNotification(color, title, displayTime, message) {

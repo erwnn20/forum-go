@@ -1,7 +1,7 @@
 package handlers
 
 import (
-	"fmt"
+	"forum/internal/api"
 	"forum/internal/api/bdd"
 	"forum/internal/utils"
 	"github.com/google/uuid"
@@ -49,8 +49,21 @@ func SignupHandler(w http.ResponseWriter, r *http.Request) {
 		if err != nil {
 			return
 		}
-		http.Redirect(w, r, "/", http.StatusFound)
+		//http.Redirect(w, r, "/", http.StatusFound)
+		api.SendNotification(w, api.Notification{
+			Status:      "ok",
+			Message:     "Connected to your account",
+			Color:       "green",
+			Title:       "Connected",
+			DisplayTime: 5000,
+		})
 	} else {
-		fmt.Fprintln(w, "User already exists.")
+		api.SendNotification(w, api.Notification{
+			Status:      "error",
+			Message:     "User already exists",
+			Color:       "red",
+			Title:       "Error",
+			DisplayTime: 5000,
+		})
 	}
 }
