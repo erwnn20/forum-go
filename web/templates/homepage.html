@@ -30,7 +30,7 @@
                 <div id="headerButtons">
                     <button id="new-topic-btn" class="lg-button" onclick="openNewTopic(this)" type="button">Create a new topic</button>
                     <form id="topicCreation" class="hide" onsubmit="sendNewTopic()" method="post">
-                        <input type="text" name="topic-title" id="topic-title">
+                        <input type="text" name="topic-title" id="topic-title" maxlength="32">
                         <button type="button" class ="button" onclick="sendNewTopic()">Send</button>
                         <button type="button" class ="button" onclick="cancelNewTopic()">Cancel</button>
                     </form>

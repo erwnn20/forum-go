@@ -36,8 +36,11 @@ function setCommentContent(index, commentList) {
             comment.innerHTML += `<div class="post-title"><h4>${commentData.User.Name}</h4><p>posted on ${formattedDateComment}</p></div>`;
             const commentContent = document.createElement('div');
             commentContent.classList.add('comment-content');
-            if (commentData.TextContent)
-                commentContent.innerHTML += `<p class="commentText">${commentData.TextContent}</p>`;
+            if (commentData.TextContent) {
+                const commentText = document.createElement('p');
+                commentText.textContent = commentData.TextContent;
+                commentContent.appendChild(commentText);
+            }
             if (commentData.ImgContent)
                 commentContent.innerHTML += `<img src="/static/img/${commentData.ImgContent}" alt="comment image">`;
             comment.appendChild(commentContent)

@@ -103,7 +103,7 @@ function createPost(postData, index) {
                                                     <img class="previewComment" src="" alt="Image Preview" style="display: none;">
                                                     <p class="errorComment error hide">Please select a valid image file.</p>
                                                 </div>
-                                                <input class="commentInput" type="text" />
+                                                <input class="commentInput" type="text" maxlength="1000"/>
                                                 <div class="double-buttons">
                                                     <button type="button" onclick="sendComment(${index})">Send</button>
                                                     <button type="button" onclick="resetNewComment(${index})">Cancel</button>
@@ -118,6 +118,7 @@ function createPost(postData, index) {
 }
 
 function sendNewPost() {
+    document.getElementById('preview').style.display = 'none';
     const form = document.getElementById('messageCreation');
     const titleInput = document.getElementById('title');
     const textInput = document.getElementById('textInput');
