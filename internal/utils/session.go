@@ -31,12 +31,14 @@ func GetStore() *sessions.CookieStore {
 	return store
 }
 
+// GetSessionAuthenticated returns whether the user is authenticated from the session
 func GetSessionAuthenticated(r *http.Request) bool {
 	session, _ := store.Get(r, "cookie-name")
 	authenticated, ok := session.Values["authenticated"].(bool)
 	return ok && authenticated
 }
 
+// GetSessionUserId returns the user ID from the session
 func GetSessionUserId(r *http.Request) int {
 	session, _ := store.Get(r, "cookie-name")
 	userId, ok := session.Values["user_id"].(int)
@@ -46,6 +48,7 @@ func GetSessionUserId(r *http.Request) int {
 	return userId
 }
 
+// GetSessionUserUUID returns the user UUID from the session
 func GetSessionUserUUID(r *http.Request) string {
 	session, _ := store.Get(r, "cookie-name")
 	userUUID, ok := session.Values["user_id"].(string)
@@ -55,6 +58,7 @@ func GetSessionUserUUID(r *http.Request) string {
 	return userUUID
 }
 
+// GetSessionUsername returns the username from the session
 func GetSessionUsername(r *http.Request) string {
 	session, _ := store.Get(r, "cookie-name")
 	username, ok := session.Values["username"].(string)
@@ -64,6 +68,7 @@ func GetSessionUsername(r *http.Request) string {
 	return username
 }
 
+// GetSessionEmail returns the email from the session
 func GetSessionEmail(r *http.Request) string {
 	session, _ := store.Get(r, "cookie-name")
 	email, ok := session.Values["email"].(string)
@@ -73,6 +78,7 @@ func GetSessionEmail(r *http.Request) string {
 	return email
 }
 
+// GetSessionProfilePicture returns the profile picture URL from the session
 func GetSessionProfilePicture(r *http.Request) string {
 	session, _ := store.Get(r, "cookie-name")
 	profilePicture, ok := session.Values["profilePicture"].(string)
@@ -82,6 +88,7 @@ func GetSessionProfilePicture(r *http.Request) string {
 	return profilePicture
 }
 
+// GetSessionAuthority returns the user authority level from the session
 func GetSessionAuthority(r *http.Request) int {
 	session, _ := store.Get(r, "cookie-name")
 	authority, ok := session.Values["authority"].(int)
