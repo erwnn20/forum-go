@@ -8,8 +8,7 @@ const CLOSEPOPUPACCOUNT = document.getElementById('closePopUpAccount');
 const BANNERCONTAINER = document.getElementById('bannerContainer');
 const LAYOUTBODY = document.getElementById('layoutBody');
 
-// Event listener for document click to close the account window if clicked outside
-document.addEventListener('click', function(event) {
+document.addEventListener('click', function (event) {
     const ISDIVVISIBLE = window.getComputedStyle(ACCOUNTWINDOW).display !== "none";
 
     // If the account window is visible and the click is outside the popup container and login button, close the window
@@ -35,8 +34,9 @@ SIGNUPBUTTON.addEventListener('click', () => {
 });
 
 // Event listener for sign-in button to deactivate the right panel (for switching to the sign-in form)
-SIGNINBUTTON.addEventListener('click', () => {
+SIGNINBUTTON.addEventListener('click', (e) => {
     ACCOUNTPOPUPCONTAINER.classList.remove('rightPanelActive');
+    fetchNotification(e)
 });
 
 // Event listener for close button to hide the account window
@@ -59,3 +59,71 @@ document.querySelectorAll(".password-toggle").forEach(function(toggle) {
         }
     });
 });
+
+document.getElementById('signin-form').addEventListener('submit', (e) => {fetchNotification(e, '/signin')});
+document.getElementById('signup-form').addEventListener('submit', (e) => {fetchNotification(e, '/signup')});
+
+function fetchNotification(event, path) {
+    event.preventDefault();
+
+    fetch(path, {
+        method: 'POST',
+        body: new FormData(event.target)
+    })
+        .then(response => response.json())
+        .then(data => {
+            showNotification(data.color, data.title, data.displayTime, data.message);
+        })
+        .catch(error => {
+            console.error('Error:', error);
+        });
+
+}
+
+function showNotification(color, title, displayTime, message) {
+    if (!document.getElementById('notification-container')) {
+        const container = document.createElement('div');
+        container.id = 'notification-container';
+        container.style.position = 'fixed';
+        container.style.top = '10px';
+        container.style.right = '10px';
+        container.style.zIndex = '9999';
+        document.body.appendChild(container);
+    }
+
+    const notification = document.createElement('div');
+    notification.className = 'notification';
+    notification.style.backgroundColor = color;
+    notification.style.color = '#fff';
+    notification.style.padding = '10px';
+    notification.style.marginBottom = '10px';
+    notification.style.borderRadius = '5px';
+    notification.style.boxShadow = '0 2px 10px rgba(0, 0, 0, 0.1)';
+    notification.style.opacity = '0';
+    notification.style.transition = 'opacity 0.5s, transform 0.5s';
+    notification.style.transform = 'translateX(100%)';
+
+    const notificationTitle = document.createElement('strong');
+    notificationTitle.innerText = title;
+    notificationTitle.style.display = 'block';
+    notification.appendChild(notificationTitle);
+
+    const notificationMessage = document.createElement('span');
+    notificationMessage.innerText = message;
+    notification.appendChild(notificationMessage);
+
+    document.getElementById('notification-container').appendChild(notification);
+
+    setTimeout(() => {
+        notification.style.opacity = '1';
+        notification.style.transform = 'translateX(0)';
+    }, 10);
+
+    setTimeout(() => {
+        notification.style.opacity = '0';
+        notification.style.transform = 'translateX(100%)';
+        setTimeout(() => {
+            notification.remove();
+        }, 500);
+    }, displayTime);
+}

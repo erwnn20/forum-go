@@ -261,10 +261,14 @@ func ConnectAccount(password string, email string) bool {
 	if err != nil {
 		log.Fatal(err)
 	}
+<<<<<<< HEAD
 	if CheckPassword(GetPassword(id), password) {
 		return true
 	}
 	return false
+=======
+	return true, nil
+>>>>>>> feature/notifications
 }
 
 // CountLike take struct Post return the number of like of post given
