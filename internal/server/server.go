@@ -14,7 +14,6 @@ import (
 	"log"
 	"net/http"
 	"os"
-	"strings"
 )
 
 // StartServer initializes the server, loads environment variables, sets up OAuth configurations,
@@ -97,15 +96,9 @@ func StartServer() {
 
 	// WebSocket handler for echo functionality
 	mux.HandleFunc("/echo/", func(w http.ResponseWriter, r *http.Request) {
-		if strings.HasPrefix(r.URL.Path, "/echo/") {
-			handlers.HandleWS(w, r)
-		} else {
-			http.NotFound(w, r)
-		}
+		handlers.HandleWS(w, r)
 	})
-
-	// Test handler for serving a static HTML file
-	mux.HandleFunc("/test", func(w http.ResponseWriter, r *http.Request) {
+	mux.HandleFunc("/topic/", func(w http.ResponseWriter, r *http.Request) {
 		http.ServeFile(w, r, "web/templates/topic.html")
 	})
 

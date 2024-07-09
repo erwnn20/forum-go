@@ -4,6 +4,7 @@ import (
 	"database/sql"
 	"errors"
 	"fmt"
+	"forum/internal/utils/post"
 	_ "github.com/mattn/go-sqlite3"
 	"golang.org/x/crypto/bcrypt"
 	"log"
@@ -12,54 +13,11 @@ import (
 	"time"
 )
 
-// User struct
-type User struct {
-	Id                int
-	Name              string
-	Email             string
-	Password          string
-	DateCreateAccount time.Time
-	ImagePp           string
-	Authority         int
-	ConnexionDate     time.Time
-}
-
-// Post struct
-type Post struct {
-	Id          int
-	Title       string
-	TextContent string
-	ImgContent  string
-	DatePost    time.Time
-	IdUser      int
-	TopicId     int
-}
-
-// Topic struct
-type Topic struct {
-	Id      int
-	Title   string
-	TopicId int
-}
-
-// Reaction struct
-type Reaction struct {
-	Id              int
-	LikeOrDislike   int
-	ReactionContent string
-	IdPost          int
-	IdUser          int
-}
-
-// Commentary struct
-type Commentary struct {
-	Id                int
-	DateCommentary    time.Time
-	ImgContent        string
-	CommentaryContent string
-	IdUser            int
-	IdPost            int
-}
+type User = post.User
+type Topic = post.Topic
+type Post = post.Post
+type Commentary = post.Commentary
+type Reaction = post.Reaction
 
 var FilePath, _ = filepath.Abs("")
 var DB *sql.DB
@@ -74,6 +32,12 @@ func HidePassword(password string) string {
 	hashedPassword, err := bcrypt.GenerateFromPassword(passWordInByte, bcrypt.DefaultCost)
 	if err != nil {
 		panic(err)
+	}
+
+	// Comparing the password with the hash
+	err = bcrypt.CompareHashAndPassword(hashedPassword, passWordInByte)
+	if err != nil {
+		fmt.Println(err)
 	}
 	return string(hashedPassword)
 }
@@ -114,8 +78,45 @@ func Test() {
 
 }
 
-func DeleteTable(db *sql.DB) {
+// DeleteTable delete every table
+func DeleteTable() {
+	DeleteTableUser()
+	DeleteTablePosts()
+	DeleteTableCommentaries()
+	DeleteTableReactions()
+	DeleteTableTopics()
+}
+
+func DeleteTableUser() {
 	query := `DROP TABLE IF EXISTS users;`
+	_, err := DB.Exec(query)
+	if err != nil {
+		log.Fatal(err)
+	}
+}
+func DeleteTableTopics() {
+	query := `DROP TABLE IF EXISTS topics;`
+	_, err := DB.Exec(query)
+	if err != nil {
+		log.Fatal(err)
+	}
+}
+func DeleteTablePosts() {
+	query := `DROP TABLE IF EXISTS posts;`
+	_, err := DB.Exec(query)
+	if err != nil {
+		log.Fatal(err)
+	}
+}
+func DeleteTableCommentaries() {
+	query := `DROP TABLE IF EXISTS commentaries;`
+	_, err := DB.Exec(query)
+	if err != nil {
+		log.Fatal(err)
+	}
+}
+func DeleteTableReactions() {
+	query := `DROP TABLE IF EXISTS reactions;`
 	_, err := DB.Exec(query)
 	if err != nil {
 		log.Fatal(err)
@@ -233,66 +234,6 @@ func InsertUser(user User) int {
 	return pk
 }
 
-// InsertPost with param pointer of dataBaseUser and struct Post and return the id of the Post
-func InsertPost(post Post) int {
-	query := `INSERT INTO posts (title, textContent, imgContent, datePost, idUser, topicId) 
-				VALUES (?, ?, ?, ?, ?, ?) RETURNING id`
-	var pk int
-	err := DB.QueryRow(query, post.Title, post.TextContent, post.ImgContent, post.DatePost, post.IdUser, post.TopicId).Scan(&pk)
-	if err != nil {
-		if errors.Is(err, sql.ErrNoRows) {
-			log.Fatal("No rows found with ID ", pk)
-		}
-		log.Fatal(err)
-	}
-	return pk
-}
-
-// InsertTopic with param pointer of dataBaseUser and struct Topic
-func InsertTopic(topic Topic) int {
-	query := `INSERT INTO topics (id, title, topicId) 
-				VALUES (?, ?, ?) RETURNING id`
-	var pk int
-	err := DB.QueryRow(query, topic.Id, topic.Title, topic.TopicId).Scan(&pk)
-	if err != nil {
-		if errors.Is(err, sql.ErrNoRows) {
-			log.Fatal("No rows found with ID ", pk)
-		}
-		log.Fatal(err)
-	}
-	return pk
-}
-
-// InsertReaction with param pointer of dataBaseUser and struct Reaction and return the id of the Reaction
-func InsertReaction(reaction Reaction) int {
-	query := `INSERT INTO reactions (likeOrDislike, reactionContent, idPost, IdUser) 
-				VALUES (?, ?, ?, ?) RETURNING id`
-	var pk int
-	err := DB.QueryRow(query, reaction.LikeOrDislike, reaction.ReactionContent, reaction.IdPost, reaction.IdUser).Scan(&pk)
-	if err != nil {
-		if errors.Is(err, sql.ErrNoRows) {
-			log.Fatal("No rows found with ID ", pk)
-		}
-		log.Fatal(err)
-	}
-	return pk
-}
-
-// InsertCommentary with param pointer of dataBaseUser and struct Commentary and return the id of the Commentary
-func InsertCommentary(commentary Commentary) int {
-	query := `INSERT INTO commentaries (dateCommentary, imgContent, CommentaryContent, idUser, IdPost) 
-				VALUES (?, ?, ?, ?, ?) RETURNING id`
-	var pk int
-	err := DB.QueryRow(query, commentary.DateCommentary, commentary.ImgContent, commentary.CommentaryContent, commentary.IdUser, commentary.IdPost).Scan(&pk)
-	if err != nil {
-		if errors.Is(err, sql.ErrNoRows) {
-			log.Fatal("No rows found with ID ", pk)
-		}
-		log.Fatal(err)
-	}
-	return pk
-}
-
 // SetConnexionDateUser with param pointer of dataBaseUser and struct User change connection time of one user in users tables
 func SetConnexionDateUser(user User) string {
 	query := `UPDATE users
@@ -314,7 +255,6 @@ func TestUserForCreate(name string, email string) bool {
 	if err != nil {
 		log.Fatal(err)
 	}
-	fmt.Println(count)
 	if count != 0 {
 		return false
 	}
@@ -445,11 +385,11 @@ func DisplayUserDislike(user User) []int {
 
 // GetInfosUser take string  email return *User or an error
 func GetInfosUser(email string) (*User, error) {
-	query := `SELECT name, email, imagePp, authority FROM users WHERE email = ?`
+	query := `SELECT id, name, email, imagePp, authority FROM users WHERE email = ?`
 	row := DB.QueryRow(query, email)
 
 	var user User
-	err := row.Scan(&user.Name, &user.Email, &user.ImagePp, &user.Authority)
+	err := row.Scan(&user.Id, &user.Name, &user.Email, &user.ImagePp, &user.Authority)
 	if err != nil {
 		if errors.Is(err, sql.ErrNoRows) {
 			return nil, fmt.Errorf("no user with email %s found", email)

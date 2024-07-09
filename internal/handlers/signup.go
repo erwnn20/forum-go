@@ -19,7 +19,7 @@ func SignupHandler(w http.ResponseWriter, r *http.Request) {
 	// Retrieve username, email, and password from the form
 	username := r.PostFormValue("username")
 	email := r.PostFormValue("email")
-	password := r.PostFormValue("password")
+	password := r.PostFormValue("confirmPassword")
 
 	// Check if username, email, and password are provided
 	if username == "" || email == "" || password == "" {

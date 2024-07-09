@@ -21,7 +21,7 @@ func getIPRateLimiter(ip string) *rate.Limiter {
 
 	limiter, exists := ipRateLimiters[ip]
 	if !exists {
-		limiter = rate.NewLimiter(2, 6) // Allow 2 requests per second with a burst limit of 6
+		limiter = rate.NewLimiter(4, 10) // Allow 4 requests per second with a burst limit of 10
 		ipRateLimiters[ip] = limiter
 		go cleanupRateLimiter(ip)
 	}
