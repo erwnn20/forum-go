@@ -27,7 +27,7 @@ func (a *App) OAuthCallbackHandler(w http.ResponseWriter, r *http.Request) {
 	// Exchange the authorization code for an access token
 	tok, err := a.GoogleConfig.Exchange(context.Background(), code)
 	if err != nil {
-		http.Error(w, err.Error(), http.StatusBadRequest)
+		http.Error(w, "Failed to redeem code for token", http.StatusBadRequest)
 		return
 	}
 
@@ -36,7 +36,7 @@ func (a *App) OAuthCallbackHandler(w http.ResponseWriter, r *http.Request) {
 	// Retrieve user information from Google
 	resp, err := client.Get("https://www.googleapis.com/oauth2/v2/userinfo")
 	if err != nil {
-		http.Error(w, err.Error(), http.StatusBadRequest)
+		http.Error(w, "Failed to retrieve user infos from Google", http.StatusBadRequest)
 		return
 	}
 	defer resp.Body.Close()
@@ -45,7 +45,7 @@ func (a *App) OAuthCallbackHandler(w http.ResponseWriter, r *http.Request) {
 
 	err = json.NewDecoder(resp.Body).Decode(&userInfo)
 	if err != nil {
-		http.Error(w, err.Error(), http.StatusInternalServerError)
+		http.Error(w, "Failed to decode user information", http.StatusInternalServerError)
 		return
 	}
 
@@ -66,9 +66,18 @@ func (a *App) OAuthCallbackHandler(w http.ResponseWriter, r *http.Request) {
 	}
 
 	// Retrieve user information from the database
-	userInfos, _ := bdd.GetInfosUser(userInfo["email"].(string))
+	userInfos, err := bdd.GetInfosUser(userInfo["email"].(string))
+	if err != nil {
+		http.Error(w, "Failed to retrieve user information from database", http.StatusInternalServerError)
+		return
+	}
+
 	store := utils.GetStore()
-	session, _ := store.Get(r, "cookie-name")
+	session, err := store.Get(r, "cookie-name")
+	if err != nil {
+		http.Error(w, "Failed to recover session", http.StatusInternalServerError)
+		return
+	}
 	session.Values["authenticated"] = true
 	session.Values["userId"] = userInfos.Id
 	session.Values["userUUID"] = uuid.NewString()
@@ -78,6 +87,7 @@ func (a *App) OAuthCallbackHandler(w http.ResponseWriter, r *http.Request) {
 	session.Values["authority"] = userInfos.Authority
 	errSave := session.Save(r, w)
 	if errSave != nil {
+		http.Error(w, "Failed to save session", http.StatusInternalServerError)
 		return
 	}
 

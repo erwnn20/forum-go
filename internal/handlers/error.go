@@ -29,6 +29,7 @@ func ErrorHandler(w http.ResponseWriter, r *http.Request) {
 	// Execute the template with the provided data
 	err = tmpl.Execute(w, data)
 	if err != nil {
+		http.Error(w, "Unable to run template", http.StatusInternalServerError)
 		return
 	}
 }
