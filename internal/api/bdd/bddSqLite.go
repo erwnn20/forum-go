@@ -365,7 +365,6 @@ func ConnectAccount(user User) (bool, error) {
 		}
 		return false, err
 	}
-	fmt.Println(nameIfAccountGood)
 	return true, nil
 }
 

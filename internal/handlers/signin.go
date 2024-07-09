@@ -1,7 +1,7 @@
 package handlers
 
 import (
-	"fmt"
+	"forum/internal/api"
 	"forum/internal/api/bdd"
 	"forum/internal/utils"
 	"github.com/google/uuid"
@@ -42,8 +42,20 @@ func SigninHandler(w http.ResponseWriter, r *http.Request) {
 		if err != nil {
 			return
 		}
-		http.Redirect(w, r, "/", http.StatusFound)
+		api.SendNotification(w, api.Notification{
+			Status:      "ok",
+			Message:     "Connected to your account",
+			Color:       "green",
+			Title:       "Connected",
+			DisplayTime: 5000,
+		})
 	} else {
-		fmt.Fprintf(w, "The user does not exist")
+		api.SendNotification(w, api.Notification{
+			Status:      "error",
+			Message:     "Invalid email or password",
+			Color:       "red",
+			Title:       "Error",
+			DisplayTime: 5000,
+		})
 	}
 }
